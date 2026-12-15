@@ -1,19 +1,15 @@
 # Portfolio Site Documentation
 
-GitHub Pages portfolio and blog for Khaled Alwakeel. Plain HTML, CSS, and JavaScript—no build step.
+GitHub Pages portfolio and blog for Khaled Alwakeel. Astro builds the pages from `src/`; shared CSS and JS stay in `public/`.
 
 ## Site Structure
 
 ```
 khaledweka.github.io/
 ├── index.html          # Home (English): CV sections (About, Experience, Skills, Certifications)
-├── blog/
-│   ├── index.html      # Blog listing (English)
-│   ├── systems-thinking-stop-fighting-same-problem.html  # Bilingual AR/EN
-│   ├── database-indexes-and-caching.html
-│   ├── fintech-logistics-architecture.html
-│   ├── welcome-post.html
-│   └── restful-api-design.html
+├── src/content/blog/   # One markdown entry per post (listings and routes)
+├── src/content/raw/    # HTML fragments for posts marked raw: true
+├── src/pages/          # Home, /ar/, and /blog/[slug]
 ├── ar/                 # Arabic mirror of the site chrome (RTL)
 │   ├── index.html      # Home (Arabic)
 │   └── blog/
@@ -34,44 +30,19 @@ carries a `.post-lang-badge` naming the language the article is actually written
 
 ## How to Add Blog Posts
 
-There is no build step, so a new post must be registered in **four** places. Keep the
-title, date, and excerpt identical across all of them — they have drifted before.
+Home, `/blog/`, and `/ar/blog/` all read `getAllPosts()` in `src/data/posts.ts`. The
+blog-post count is `posts.length`. Do not hand-edit those lists.
 
-1. Create a new HTML file in `blog/`, e.g. `blog/my-new-post.html`.
-2. Copy the structure from `blog/welcome-post.html` (header, nav, language switch,
-   `hreflang` block, the inline language-redirect script, footer, theme toggle).
-3. Update the `<title>`, `<meta name="description">`, the three `hreflang` URLs,
-   the post header, and the content.
-4. Add an entry to **`blog/index.html`** in the `<ul class="post-list">`:
+1. Add `src/content/blog/<slug>.md` with the collection frontmatter (`title`, `excerpt`,
+   `date`, `lang`, and Arabic card fields when the listing needs them).
+2. For a preserved HTML article, set `raw: true` and put the article fragment (from
+   `<article>` through the giscus section, without the old site header and footer) in
+   `src/content/raw/<slug>.html`. Page-only CSS goes in `src/content/raw/<slug>.css`.
+3. Images go in `public/assets/`. Card thumbnails use an absolute `/assets/...` path
+   in frontmatter. Images inside the article can stay relative (`../assets/...`)
+   because the page is served at `/blog/<slug>.html`.
 
-```html
-<li class="post-item">
-  <a href="my-new-post.html" class="post-link">
-    <h2 class="post-title">Your Post Title</h2>
-    <p class="post-meta">Month Day, Year</p>
-    <p class="post-excerpt">Short excerpt...</p>
-  </a>
-</li>
-```
-
-Then add the same entry to **`index.html`** (`<ul class="post-list post-list-home">`),
-using `<h3>` instead of `<h2>` and an `href` of `blog/my-new-post.html`.
-
-Next, add an Arabic entry to **`ar/blog/index.html`**, linking back out to the English
-file and marking the article's language:
-
-```html
-<li class="post-item">
-  <a href="../../blog/my-new-post.html" class="post-link">
-    <h2 class="post-title">العنوان بالعربية</h2>
-    <p class="post-meta">٢٠ مارس ٢٠٢٦ <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-    <p class="post-excerpt">مقتطف قصير...</p>
-  </a>
-</li>
-```
-
-Mirror that entry into **`ar/index.html`** (`<h3>`, `href="../blog/my-new-post.html"`),
-and bump the **Blog posts** count in both `index.html` and `ar/index.html`.
+A raw HTML file with no matching `.md` entry is not published.
 
 ## Languages (AR / EN) and RTL
 
@@ -131,7 +102,7 @@ For the "Why Servers Crash" blog post, copy your two slide images to:
 |------|--------|
 | **Page views** | Abacus `hit` key `homepage` on each home load (`initVisitorCounter`). Shown with a pill style (`.site-stat-value--pill`). External hit-badge images (e.g. hits.seeyoufarm) were removed: they often fail due to ad blockers, **503** responses, or third-party outages. |
 | **Blog views** | Abacus key `blog-views-total`: `get` on the home page (`initBlogViewsDisplay`); `hit` on every load of a URL whose path matches `/blog` (`initBlogViewsIncrement`). Counts aggregate blog section page loads, not uniques. Before any blog page has loaded, `get` returns 404 and the UI shows **0**. |
-| **Blog posts** | Static number in `index.html` **and** `ar/index.html` linking to the blog listing — update both when you add posts. |
+| **Blog posts** | `posts.length` from the content collection, on both home pages. |
 | **Experience** | Static text in `index.html` / `ar/index.html` (e.g. `12+ yrs`, `+12 سنة`). |
 | **Stars / Forks** | GitHub `GET /repos/{owner}/{repo}` once (`initGithubRepoStats`); values link to the repo. Default: [`khaledweka/khaledalwakeel.github.io`](https://github.com/khaledweka/khaledalwakeel.github.io). |
 | **Site updated** | Same GitHub response: `pushed_at`. |

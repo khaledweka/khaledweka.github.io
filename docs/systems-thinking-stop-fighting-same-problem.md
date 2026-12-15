@@ -6,19 +6,16 @@ Bilingual blog post (Egyptian Arabic + English) on systems thinking applied to r
 
 | Path | Role |
 |------|------|
-| `blog/systems-thinking-stop-fighting-same-problem.html` | Article (lang tabs: AR default, EN) |
-| `assets/blog/systems-thinking-iceberg.jpg` | Event / Pattern / Structure iceberg |
-| `assets/blog/systems-thinking-bathtub.jpg` | Stock / Inflow / Outflow bathtub |
-| `assets/blog/systems-thinking-bottleneck-leverage.jpg` | Bottleneck + leverage split diagram |
+| `src/content/blog/systems-thinking-stop-fighting-same-problem.md` | Collection entry (`raw: true`, bilingual card) |
+| `src/content/raw/systems-thinking-stop-fighting-same-problem.html` | Article fragment (lang tabs: AR default, EN) |
+| `src/content/raw/systems-thinking-stop-fighting-same-problem.css` | Table and numbered-level styles |
+| `public/assets/blog/systems-thinking-iceberg.jpg` | Event / Pattern / Structure iceberg |
+| `public/assets/blog/systems-thinking-bathtub.jpg` | Stock / Inflow / Outflow bathtub |
+| `public/assets/blog/systems-thinking-bottleneck-leverage.jpg` | Bottleneck + leverage split diagram |
 
 ## Listing registration
 
-Registered in all four places (see `docs/portfolio-site.md`):
-
-1. `blog/index.html`
-2. `index.html` (home list + Blog posts count → 13)
-3. `ar/blog/index.html` (badge: المقال بالعربية والإنجليزية)
-4. `ar/index.html` (home list + count → 13)
+The home pages and both blog indexes read `getAllPosts()`. The Arabic listing shows the bilingual badge because `lang` is `bi`. Published URL: `/blog/systems-thinking-stop-fighting-same-problem.html`.
 
 ## Content outline
 

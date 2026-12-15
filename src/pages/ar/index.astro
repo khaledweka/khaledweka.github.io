@@ -1,88 +1,22 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="خالد الوكيل — قائد تقني ومهندس برمجيات أول بخبرة تتجاوز 12 عامًا. تطوير الواجهات الخلفية، PHP، Laravel، Node.js.">
-  <title>خالد الوكيل | قائد تقني ومهندس برمجيات أول</title>
-  <link rel="alternate" hreflang="en" href="https://khaledalwakeel.github.io/index.html">
-  <link rel="alternate" hreflang="ar" href="https://khaledalwakeel.github.io/ar/index.html">
-  <link rel="alternate" hreflang="x-default" href="https://khaledalwakeel.github.io/index.html">
-  <script data-lang-redirect>
-    /* Language preference — must run before render to avoid a flash of the wrong
-       language. Mirrors counterpartPath() in js/main.js; keep the two in sync.
-       Only present on pages that actually have a counterpart in the other tree:
-       individual posts are not translated, so they must never redirect. */
-    (function () {
-      try {
-        var p = location.pathname;
-        var isAr = /(^|\/)ar\//.test(p);
-        var stored = localStorage.getItem('lang');
-        var want = stored === 'ar' || stored === 'en' ? stored
-          : ((navigator.languages || [navigator.language || '']).some(function (l) {
-              return /^ar\b/i.test(l || '');
-            }) ? 'ar' : 'en');
-        if (!stored) localStorage.setItem('lang', want);
-        if ((want === 'ar') === isAr) return;
-        var m = p.match(/^(.*?)\/ar\/(.*)$/), t;
-        if (want === 'en') {
-          t = m ? m[1] + '/' + m[2] : p;
-        } else {
-          var parts = p.split('/'), file = parts.pop();
-          var isBlog = parts[parts.length - 1] === 'blog';
-          if (isBlog) parts.pop();
-          t = parts.join('/') + '/ar/' + (isBlog ? 'blog/' : '') + file;
-        }
-        if (t !== p) location.replace(t + location.search + location.hash);
-      } catch (e) { /* storage blocked — stay put */ }
-    })();
-  </script>
-  <link rel="stylesheet" href="../css/styles.css">
-</head>
-<body>
-  <div class="site-wrapper">
-    <header class="site-header">
-      <div class="container">
-        <div class="header-inner">
-          <div class="site-logo">
-            <a href="index.html">خالد الوكيل</a>
-          </div>
-          <nav>
-            <ul class="nav-links">
-              <li><a href="#about">نبذة</a></li>
-              <li><a href="#blog">المدونة</a></li>
-              <li><a href="#experience">الخبرات</a></li>
-              <li><a href="#skills">المهارات</a></li>
-              <li><a href="#certifications">الشهادات</a></li>
-              <li><a href="blog/index.html">كل المقالات</a></li>
-              <li>
-                <a href="../index.html" class="lang-switch" data-lang-target="en" lang="en" hreflang="en">English</a>
-              </li>
-              <li>
-                <button type="button" class="theme-toggle" aria-label="تبديل الوضع الداكن/الفاتح">
-                  <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                  </svg>
-                  <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                  </svg>
-                </button>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </header>
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getAllPosts } from '../../data/posts';
 
-    <main class="main">
+const posts = await getAllPosts();
+---
+<Base
+  title="خالد الوكيل | قائد تقني ومهندس برمجيات أول"
+  description="خالد الوكيل — قائد تقني ومهندس برمجيات أول بخبرة تتجاوز 12 عامًا. تطوير الواجهات الخلفية، PHP، Laravel، Node.js."
+  lang="ar"
+  langRedirect
+  enPath="/index.html"
+  arPath="/ar/index.html"
+>
       <section class="hero container animate-in">
         <div class="hero-layout">
           <div class="hero-photo-wrap">
-            <div class="hero-photo-deco hero-photo-deco-1"></div>
-            <div class="hero-photo-deco hero-photo-deco-2"></div>
-            <div class="hero-photo-deco hero-photo-deco-3"></div>
-            <img src="../assets/profile.png" alt="خالد الوكيل — قائد تقني ومهندس برمجيات أول" class="hero-photo animate-in-delay-1" onerror="this.style.display='none'; var f=this.nextElementSibling; if(f){f.style.display='flex';}">
-            <div class="hero-photo-fallback animate-in-delay-1 is-hidden" aria-hidden="true">KA</div>
+            <div class="hero-photo-fallback animate-in-delay-1">KA</div>
           </div>
           <div class="hero-text">
             <h1 class="hero-title animate-in-delay-2">خالد الوكيل</h1>
@@ -104,7 +38,7 @@
           </div>
           <div class="site-stat">
             <span class="site-stat-label">عدد المقالات</span>
-            <a class="site-stat-value site-stat-link" href="blog/index.html">13</a>
+            <a class="site-stat-value site-stat-link" href="/ar/blog/index.html">{posts.length}</a>
           </div>
           <div class="site-stat">
             <span class="site-stat-label">سنوات الخبرة</span>
@@ -139,109 +73,10 @@
           <h2 class="section-title">المدونة</h2>
           <p class="blog-intro">رؤى تقنية، وتطوير الواجهات الخلفية، وملاحظات في هندسة البرمجيات.</p>
           <ul class="post-list post-list-home">
-            <li class="post-item">
-              <a href="../blog/systems-thinking-stop-fighting-same-problem.html" class="post-link post-link--with-thumb">
-                <img src="../assets/blog/systems-thinking-iceberg.jpg" alt="" class="post-item-thumb" width="132" height="74" loading="lazy" decoding="async">
-                <div class="post-link-text">
-                  <h3 class="post-title">ليه بنحارب نفس المشكلة كل مرة؟ · Systems Thinking</h3>
-                  <p class="post-meta">١٥ ديسمبر ٢٠٢٦</p>
-                  <p class="post-excerpt">التفكير المنظومي: الحدث والنمط والبناء، المخزون والتدفق، الحلقات، عنق الزجاجة، ونقاط الرافعة—عشان تبطّل تحارب أعراض نفس المشكلة كل شهر.</p>
-                </div>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/database-indexes-and-caching.html" class="post-link post-link--with-thumb">
-                <img src="../assets/blog/btree-index-lookup-flow.png" alt="" class="post-item-thumb" width="132" height="74" loading="lazy" decoding="async">
-                <div class="post-link-text">
-                  <h3 class="post-title">بطل تخلي الداتابيز تكرّر نفسها: دليل عملي للـ Indexes والـ Caching</h3>
-                  <p class="post-meta">8 ديسمبر 2026</p>
-                  <p class="post-excerpt">الـ Index يخلّيك توصل للصف من غير full table scan، والـ Cache يمنع إنك تحسب نفس النتيجة آلاف المرات — مع مثال تصويت حي وTTL وinvalidation.</p>
-                </div>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/laravel-multi-database-relationship-connection-gotcha.html" class="post-link">
-                <h3 class="post-title">مشكلة العلاقات في Laravel متعدد قواعد البيانات: لماذا يقرأ الـ Eager Load من قاعدة خاطئة</h3>
-                <p class="post-meta">5 أغسطس 2026 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">سلوك دقيق في Eloquent داخل التطبيقات متعددة قواعد البيانات: النماذج المرتبطة قد ترث اتصال النموذج الأب أثناء الـ eager loading. يتضمن الحل في سطر واحد وقائمة بتأثيره على الاختبارات.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/ghost-row-problem-laravel-octane-swoole-kubernetes.html" class="post-link">
-                <h3 class="post-title">مشكلة الصف الشبح: Laravel Octane مع Swoole في Kubernetes</h3>
-                <p class="post-meta">14 أبريل 2026 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">كيف تُبقي اتصالات Swoole الدائمة معاملات وهمية حيّة فتضيع عمليات INSERT بصمت، مع حلول عملية وآمنة للإنتاج.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/back-of-the-envelope-system-capacity.html" class="post-link post-link--with-thumb">
-                <img src="../assets/back-of-envelope-availability-nines.png" alt="" class="post-item-thumb" width="132" height="74" loading="lazy" decoding="async">
-                <div class="post-link-text">
-                  <h3 class="post-title">إزاي تحسب الـ System Capacity في ثواني؟ (Back-of-the-envelope) 🧮</h3>
-                  <p class="post-meta">3 أبريل 2026 </p>
-                  <p class="post-excerpt">ثوابت القوى، الـ Latency، الـ Availability، ومثال تويتر — تقدير سريع للسعة قبل ما ترسم الـ architecture في إنترفيو System Design.</p>
-                </div>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/beyond-solid-clean-architecture-components.html" class="post-link">
-                <h3 class="post-title">ما وراء الـ SOLID: بناء مكوّنات تدوم سنوات</h3>
-                <p class="post-meta">29 مارس 2026 <span class="post-lang-badge" lang="ar">المقال بالعربية والإنجليزية</span></p>
-                <p class="post-excerpt">قواعد مكوّنات الـ Clean Architecture: التماسك (REP، CCP، CRP) والترابط (ADP، SDP، SAP). المقال متاح بالعربية والإنجليزية معًا.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/fintech-logistics-architecture.html" class="post-link">
-                <h3 class="post-title">معمارية التقنية المالية واللوجستيات: مخطط جاهز للإنتاج</h3>
-                <p class="post-meta">17 مارس 2026 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">معمارية مرجعية جاهزة للإنتاج لـ Laravel و Vue و Flutter: الخدمات المصغّرة، والـ DDD، والتنسيق القائم على الأحداث، والسياقات المحدودة، ومخططات قابلة للنشر.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/why-companies-fail-managing-developers.html" class="post-link">
-                <h3 class="post-title">لماذا تفشل الشركات في إدارة المطورين؟ (تحليل علمي)</h3>
-                <p class="post-meta">17 مارس 2025 </p>
-                <p class="post-excerpt">تحليل علمي: Design Stamina Hypothesis، الديون التقنية، تأثير دانينغ-كروجر، والعدالة التنظيمية. حلول: DoR، Blameless Post-mortems، Evidence-based Management.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/operational-excellence-manual.html" class="post-link">
-                <h3 class="post-title">دليل التميّز التشغيلي: من الفوضى إلى هندسة قابلة للتوسّع</h3>
-                <p class="post-meta">17 مارس 2025 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">دليل للانتقال من الفوضى إلى التميّز الهندسي: هندسة المتطلبات، ودورة حياة منهجية، وثقافة بلا لوم، ومقاييس DORA، وإدارة الديون التقنية.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/singleton-database-connection.html" class="post-link">
-                <h3 class="post-title">لماذا تنهار الخوادم؟ مشكلة الاتصال بقاعدة البيانات</h3>
-                <p class="post-meta">18 مارس 2025 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">الإفراط في استخدام "new DatabaseConnection()" قد يفتح 1000 اتصال لـ 1000 مستخدم. نمط الـ Singleton يوفّر الذاكرة ويُبقي خادمك حيًّا.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/system-design-articles.html" class="post-link">
-                <h3 class="post-title">14 مقالًا في تصميم الأنظمة لتطوير مهاراتك</h3>
-                <p class="post-meta">17 مارس 2025 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">قراءات أساسية لمهندسي البرمجيات: المصادقة، وOAuth2/JWT، والتخزين المؤقت، وقواعد البيانات، والأنظمة الموزّعة، ونصائح مقابلات تصميم الأنظمة.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/restful-api-design.html" class="post-link">
-                <h3 class="post-title">مبادئ تصميم واجهات RESTful</h3>
-                <p class="post-meta">15 مارس 2025 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">أفضل الممارسات لبناء واجهات برمجية متسقة وقابلة للصيانة: الأسماء بدل الأفعال، ورموز الحالة، والإصدارات، والتقسيم إلى صفحات.</p>
-              </a>
-            </li>
-            <li class="post-item">
-              <a href="../blog/welcome-post.html" class="post-link">
-                <h3 class="post-title">مرحبًا بك في مدونتي</h3>
-                <p class="post-meta">14 مارس 2025 <span class="post-lang-badge" lang="ar">المقال بالإنجليزية</span></p>
-                <p class="post-excerpt">مقدمة قصيرة عن هذه المساحة. سأشارك هنا أفكارًا حول معمارية الواجهات الخلفية، وLaravel، وPHP، وتصميم الأنظمة، ودروسًا من بناء أنظمة إنتاجية عبر العقد الماضي.</p>
-              </a>
-            </li>
+            {posts.map((post) => <PostCard post={post} locale="ar" />)}
           </ul>
           <p class="blog-view-all">
-            <a href="blog/index.html">عرض كل المقالات ←</a>
+            <a href="/ar/blog/index.html">عرض كل المقالات ←</a>
           </p>
         </div>
       </section>
@@ -693,24 +528,4 @@
       <section class="giscus-section container" aria-label="التعليقات">
         <div id="giscus-container"></div>
       </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container">
-        <ul class="footer-links">
-          <li><a href="#about">نبذة</a></li>
-          <li><a href="#blog">المدونة</a></li>
-          <li><a href="#experience">الخبرات</a></li>
-          <li><a href="#skills">المهارات</a></li>
-          <li><a href="#certifications">الشهادات</a></li>
-          <li><a href="blog/index.html">كل المقالات</a></li>
-          <li><a href="mailto:Khaled_elwakeel@outlook.com">تواصل معي</a></li>
-        </ul>
-        <p class="copyright">&copy; 2025 خالد الوكيل</p>
-      </div>
-    </footer>
-  </div>
-  <script src="../js/main.js"></script>
-  <script src="../js/giscus.js" defer></script>
-</body>
-</html>
+</Base>
