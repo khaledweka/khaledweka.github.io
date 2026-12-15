@@ -26,29 +26,29 @@
               <!-- ========== ARABIC ========== -->
               <div id="section-ar" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-ar" lang="ar" dir="rtl">
                 <p>
-                  يوم ٢٥ في الشهر.. الإشعار المعتاد بيظهر على الموبايل: &quot;رصيدك غير كافٍ&quot; أو &quot;تم الخصم بنجاح&quot; والرصيد بقى قريب من الصفر. بتبص حواليك مستغرب: &quot;أنا صرفت الفلوس فين الشهر ده؟ طب الشهر اللي فات حصل نفس الكلام، واللي قبله!&quot;
+                  جاى إيميل من البرودكشن. نفس التكت تقريباً. نفس الـ timeout. نفس الـ hotfix. بتفتحه، تصلّح بسرعة، تعمل deploy، وتقول: &quot;خلاص اتظبطت.&quot; وبعد أسبوع… نفس الإيميل. نفس الضغط. نفس الجملة: &quot;طب إزاي رجعت؟&quot;
                 </p>
                 <p>
-                  الموقف الطبيعي إنك تاخد قرار حاسم في اللحظة دي: &quot;خلاص، الشهر الجاي مش هصرف جنيه زيادة، وهشد على نفسي أكتر.&quot; وبفعل بتدخل الشهر الجديد بحماس وإرادة حديدية، تعدّي أسبوعين، تلاتة، وفجأة.. يوم ٢٥ يرجع يزورك بنفس السيناريو.
+                  الموقف الطبيعي إنك تاخد قرار حاسم في اللحظة دي: &quot;المرة الجاية هنراجع الكود كويس، وهنزود الـ timeout، وهنخلي الـ retry أذكى.&quot; وبعدين تعدّي أيام هادية، وفجأة نفس التكت يرجع بنفس السيناريو.
                 </p>
                 <p>
-                  الفرق بين شخص يفضل يعيد نفس المعركة كل شهر، وشخص يخرج منها مرة واحدة، هو التفكير المنظومي (Systems Thinking)—عادة إنك تشوف إيه اللي بيولّد المشكلة وتغيّره من جذوره بدل ما تحارب أعراضها كل مرة.
+                  الفرق بين فريق يفضل يعيد نفس المعركة كل أسبوع، وفريق يخرج منها مرة واحدة، هو التفكير المنظومي (Systems Thinking)—عادة إنك تشوف إيه اللي بيولّد المشكلة وتغيّره من جذوره بدل ما تحارب أعراضها في البرودكشن كل مرة.
                 </p>
 
                 <h2>١. اللي شايفينه مش كل الصورة: الحدث، النمط، والبناء</h2>
                 <p>
-                  لما حاجة بتبوظ في يومك أو شغلك، أول حاجة بتاخد بالك منها هي لحظة المشكلة نفسها—ودي اسمها حدث (Event). لو حصلت مرة واحدة وعدّت، غالباً بتتعامل معاها وتمشي. لكن لما تتكرر كل شهر أو كل أسبوع، فإنت قدام نمط (Pattern).
+                  لما حاجة بتقع في السيستم، أول حاجة بتاخد بالك منها هي لحظة المشكلة نفسها—ودي اسمها حدث (Event). لو حصلت مرة واحدة وعدّت، غالباً بتتعامل معاها وتمشي. لكن لما تتكرر كل أسبوع أو كل سبايك ترافيك، فإنت قدام نمط (Pattern).
                 </p>
                 <p>
-                  تحت النمط ده في بناء أو نظام (Structure): العادات، القواعد، والترتيبات اللي بتخلي النمط ده يحصل غصب عنك. في مثال رصيد آخر الشهر:
+                  تحت النمط ده في بناء أو نظام (Structure): الكود، الـ schema، الـ alerts، والـ process اللي بتخلي النمط ده يحصل غصب عنك. في مثال الـ timeout اللي بيرجع:
                 </p>
                 <ul>
-                  <li><strong>الحدث:</strong> الفلوس خلصت قبل يوم القبض.</li>
-                  <li><strong>النمط:</strong> ده بيحصل كل شهر.</li>
-                  <li><strong>البناء:</strong> الفلوس كلها قاعدة في حساب واحد وبتتصرف أول ما تدخل من غير فصل أو ترتيب.</li>
+                  <li><strong>الحدث:</strong> الـ API وقّع بـ timeout في البرودكشن.</li>
+                  <li><strong>النمط:</strong> ده بيحصل كل أسبوع تقريباً تحت الضغط.</li>
+                  <li><strong>البناء:</strong> query بطيئة من غير index مناسب، retries بتخفي الألم، وhotfix بيرجع السيستم &quot;شغّال&quot; من غير ما يلمس السبب.</li>
                 </ul>
                 <p>
-                  أغلب الناس بتحط مجهودها في &quot;الحدث&quot; لأنه الأكثر وضوحاً، مع إن نفس المجهود لو اتحط في &quot;البناء&quot; بيمنع الحدث من إنه يرجع أصلاً. القاعدة العملية هنا بسيطة: لو نفس المشكلة حصلت مرتين، بطّل ترقيع وبصّ إيه اللي حصل قبلها في المرتين؛ غالباً السبب مستخبي هناك.
+                  أغلب الفرق بتحط مجهودها في &quot;الحدث&quot; لأنه الأكثر وضوحاً، مع إن نفس المجهود لو اتحط في &quot;البناء&quot; بيمنع الحدث من إنه يرجع أصلاً. القاعدة العملية هنا بسيطة: لو نفس المشكلة حصلت مرتين، بطّل ترقيع وبصّ إيه اللي حصل قبلها في المرتين؛ غالباً السبب مستخبي هناك.
                 </p>
 
                 <figure class="post-figure">
@@ -56,20 +56,20 @@
                   <figcaption class="post-figure-caption">جبل الجليد: اللي فوق المية هو الحدث؛ تحت السطح النمط؛ وفي القاع البناء اللي بيولّد الاتنين.</figcaption>
                 </figure>
 
-                <h2>٢. كومة الرمل ولا نظام؟ والمخزون اللي بيستخبى</h2>
+                <h2>٢. كومة رمل ولا نظام؟ والمخزون اللي بيستخبى</h2>
                 <p>
-                  ممكن يكون عندك حاجات كتير ومش بتشكل نظام؛ كومة رمل مثلاً فيها حبات كتير، بس حباتها لا تأثر في بعضها. أما النظام (System) فهو مجموعة أجزاء بتأثر في بعض وبتشتغل مع بعض نحو هدف معين.
+                  ممكن يكون عندك ملفات وخدمات كتير ومش بتشكل نظام؛ كومة رمل فيها حبات كتير، بس حباتها لا تأثر في بعضها. أما النظام (System) فهو مجموعة أجزاء بتأثر في بعض وبتشتغل مع بعض نحو هدف معين—زي طلب يعدّي من الـ API للـ queue للداتابيز ويرجع رد.
                 </p>
                 <p>
-                  المهم في النظام مش الأجزاء لوحدها، لكن العلاقات بين الأجزاء وهدف النظام كله. عشان كده تغيير جزء واحد بس غالباً بيغير أقل مما تتوقع: لو العلاقات والهدف فضلوا زي ما هم، الجزء الجديد هيمشي على نفس السكة وهترجع نفس النتيجة. قبل ما تغيّر أي حاجة في يومك، اسأل: &quot;إيه اللي حوالين الحاجة دي هيفضل ثابت؟&quot; لو كل حاجة ثابتة، المشكلة غالباً هترجع.
+                  المهم في النظام مش الأجزاء لوحدها، لكن العلاقات بين الأجزاء وهدف النظام كله. عشان كده تغيير جزء واحد بس غالباً بيغير أقل مما تتوقع: لو زوّدت replicas وبقيت الـ query زي ما هي، هترجع نفس الضغط على الداتابيز. قبل ما تغيّر أي حاجة، اسأل: &quot;إيه اللي حوالين الحاجة دي هيفضل ثابت؟&quot; لو كل حاجة ثابتة، المشكلة غالباً هترجع.
                 </p>
                 <p>ومن هنا ييجي فرق جوهري بين المخزون (Stock) والتدفق (Flow):</p>
                 <ul>
-                  <li><strong>المخزون</strong> هو اللي بيتراكم مع الوقت—زي المية في البانيو أو فلوس الادخار.</li>
-                  <li><strong>التدفق</strong> هو معدل الدخول والخروج—زي الحنفية اللي بتملى والبالوعة اللي بتفضي.</li>
+                  <li><strong>المخزون</strong> هو اللي بيتراكم مع الوقت—زي الـ tech debt، طابور الـ PRs، أو عمق الـ queue.</li>
+                  <li><strong>التدفق</strong> هو معدل الدخول والخروج—زي التيكتس اللي بتتفتح، والـ deploys، والـ reviews اللي بتخلص.</li>
                 </ul>
                 <p>
-                  إنت مش بتقدر تغيّر المخزون مباشرةً؛ إنت بتتحكم في اللي بيدخل واللي بيخرج، والمخزون بيتبعهم ببطء. عشان كده شهر واحد كويس في الادخار بيبان أثره قليل، وناس كتير بتزهق لأنها بتراقب الإجمالي كل يوم وهو بيتحرك ببطء، مع إن اللي في إيدها فعلاً هو التدفق.
+                  إنت مش بتقدر تغيّر المخزون مباشرةً؛ إنت بتتحكم في اللي بيدخل واللي بيخرج، والمخزون بيتبعهم ببطء. عشان كده أسبوع واحد من تقليل الدين التقني بيبان أثره قليل لو بتبص على الإجمالي كل يوم، مع إن اللي في إيدك فعلاً هو التدفق: إيه اللي بنوقف نزوّده، وإيه اللي بنخلّصه أسرع.
                 </p>
 
                 <figure class="post-figure">
@@ -78,32 +78,32 @@
                 </figure>
 
                 <h2>٣. الحلقات الخفية والتأخيرات اللي بتخدعنا</h2>
-                <p>في كواليس أي نظام شغالة حلقتان رئيسيتان:</p>
+                <p>في كواليس أي سيستم شغالة حلقتان رئيسيتان:</p>
 
                 <h3>أ) حلقات التعزيز (Reinforcing Loops)</h3>
                 <p>
-                  حلقة بتخلي الحاجة تكبر أو تقل بسبب حجمها الحالي. الفلوس المدخرة لما تجيب عائد وتضاف للأصل، السنة اللي بعدها العائد يكبر أكتر. ونفس الحلقة بتشتغل ضدك في الديون: الفوائد غير المدفوعة بتتضاف للدين فتتحسب عليها فوائد أكتر. الحلقة دي بتبدأ بطيئة وبعدين تسرّع، فلما تحس بيها بوضوح بتكون بقت تقيلة—عشان كده لازم توقف أي حلقة ضارة وهي لسه صغيرة.
+                  حلقة بتخلي الحاجة تكبر أو تقل بسبب حجمها الحالي. كل hotfix سريع بيزوّد تعقيد الكود، التعقيد بيزوّد الحوادث، والحوادث بتجيب hotfixes أكتر. ونفس الحلقة بتشتغل لصالحك لما الـ observability تحسّن: metrics أوضح → تشخيص أسرع → إصلاح أدق → حوادث أقل. الحلقة دي بتبدأ بطيئة وبعدين تسرّع، فلما تحس بيها بوضوح بتكون بقت تقيلة—عشان كده لازم توقف أي حلقة ضارة وهي لسه صغيرة.
                 </p>
 
                 <h3>ب) حلقات التوازن (Balancing Loops)</h3>
                 <p>
-                  حلقة بتحاول ترجع الشيء لنقطة ضبط معينة، زي الثرموستات اللي بيشغل التدفئة لما الجو يبرد ويفصلها لما يسخن. وزن الجسم بيشتغل بنفس الطريقة: بعد دايت، الجسم بيميل للرجوع لوزن اعتاد عليه. لو ضغطت بالإرادة بس من غير ما تغيّر نقطة الضبط نفسها، النظام هيقاوم والمجهود هيفضى مع الوقت. القاعدة: لو دايماً بترجع لنقطة البداية، زود الإرادة مش هيحل؛ شوف إيه اللي بيشدك لورا وغيّره الأول.
+                  حلقة بتحاول ترجع الشيء لنقطة ضبط معينة، زي الثرموستات. في البرودكشن: الـ on-call بيشتغل طول الليل لحد ما السيستم يرجع &quot;أخضر&quot;، وبعدين الفريق يرجع لنفس ضغط الفيتشرز من غير ما يغيّر نقطة الضبط نفسها. لو ضغطت بالإرادة والـ overtime بس، النظام هيقاوم والمجهود هيفضى مع الوقت. القاعدة: لو دايماً بترجع لنقطة البداية، زود الشغل مش هيحل؛ شوف إيه اللي بيشدك لورا وغيّره الأول.
                 </p>
 
                 <h3>ج) التأخيرات (Delays)</h3>
                 <p>
-                  الفجوة بين إنك تعمل حاجة وبين إنك تشوف نتيجتها. زي حنفية الدش: تلفها ناحية السخن ومفيش حاجة تتغير، فتلفها أكتر، وبعد ثواني المية تبقى سخنة بزيادة لأن المية السخنة كانت لسه ماشية في الماسورة. في الحياة التأخير ممكن يكون شهور، وده بيخلي الناس يا إما تضغط بزيادة غلط، أو تستسلم قبل النتيجة ما توصل. وقت التغيير، احكم على نفسك في البداية هل استمريت ولا لأ، مش على النتيجة الفورية.
+                  الفجوة بين إنك تعمل حاجة وبين إنك تشوف نتيجتها. زي ما تعمل deploy لـ index جديد ومش شايف الفرق فوراً في الـ p99، فتزوّد timeout تاني، وبعدين يتبان إن الضغط كان من query تانية. في الهندسة التأخير ممكن يكون ساعات أو سبايكات، وده بيخلي الفرق يا إما تضغط بزيادة غلط، أو تستسلم قبل ما الـ metric يستقر. وقت التغيير، احكم الأول على إنك غيّرت البناء فعلاً، مش على إن الإيميل اختفى لليلة واحدة.
                 </p>
 
                 <h2>٤. حدود النمو، عنق الزجاجة، ونقاط الرافعة</h2>
                 <p>
-                  مفيش حاجة بتكبر للأبد؛ كل نمو بيصطدم بـ حد للنمو (Limits to Growth) لما يخلص مورد محدود. زي صاحب مشروع صغير بيعتمد على شغله المباشر لحد ما يخلص وقته اليومي فيتوقف النمو مهما اشتغل ساعات إضافية. لما التقدم يثبت، تكرار نفس الأسلوب مش هينفع—شوف إيه اللي خلص منك وعالجه.
+                  مفيش حاجة بتكبر للأبد؛ كل نمو بيصطدم بـ حد للنمو (Limits to Growth) لما يخلص مورد محدود. زي خدمة بتكبر ترافيكها لحد ما الداتابيز تخلص CPU أو الـ connection pool يمتلي. لما التقدم يثبت، تكرار نفس الأسلوب—أكتر replicas أو أكتر retries—مش هينفع لو المورد المحدود هو الداتابيز نفسها.
                 </p>
                 <p>
-                  وفي أي خطوات متتابعة، أبطأ خطوة بتحدد سرعة العملية كلها—ده عنق الزجاجة (Bottleneck). تخيل مطبخ مطعم أربع خطوات فيه بتشيل ٤٠ وجبة في الساعة، لكن الشواية بتشيل ١٥ بس؛ مهما تجيب عامل أسرع أو تحسّن خطوات تانية، المطبخ هيطلع ١٥ وجبة في الساعة لحد ما تعالج الشواية. حدد الخطوة الأبطأ وعالجها هي بس، وبعدين شوف إيه اللي بقى أبطأ بعدها.
+                  وفي أي خطوات متتابعة، أبطأ خطوة بتحدد سرعة العملية كلها—ده عنق الزجاجة (Bottleneck). تخيل طلب: API سريعة، queue سريعة، worker سريع، لكن الـ DB query بتشيل ١٥٠ms؛ مهما تحسّن الـ API، الـ end-to-end هيفضل مربوط بالـ DB لحد ما تعالجها. حدد الخطوة الأبطأ وعالجها هي بس، وبعدين شوف إيه اللي بقى أبطأ بعدها.
                 </p>
                 <p>
-                  وهنا يظهر جمال نقاط الرافعة (Leverage Points): أماكن في النظام تغيير صغير فيها يطلع نتيجة كبيرة. بدل ما تقرر كل يوم بالليل إنك متصرفش، اعمل تحويل تلقائي للادخار يوم القبض—تغيير تعمله مرة واحدة ويفضل شغال لوحده.
+                  وهنا يظهر جمال نقاط الرافعة (Leverage Points): أماكن في النظام تغيير صغير فيها يطلع نتيجة كبيرة. بدل ما تقرر كل ليلة &quot;هنراجع الكود أحسن&quot;، اعمل index على الـ hot path، أو alert على الـ SLO قبل ما الـ timeout يوصل للعميل—تغيير تعمله مرة ويفضل شغال لوحده.
                 </p>
 
                 <figure class="post-figure">
@@ -113,10 +113,10 @@
 
                 <h2>٥. الأهداف، البيئة، الحلول الخادعة، والهامش الآمن</h2>
                 <ul>
-                  <li><strong>الأنظمة أهم من الأهداف (Systems Over Goals):</strong> الهدف هو النتيجة اللي نفسك فيها، والنظام هو اللي بتعمله فعلاً في يومك العادي. ناس كتير هدفها واحد في الدايت، والفرق الحقيقي في الروتين اليومي مش في حجم الهدف. حدد هتعمل إيه كل يوم وإمتى، وركّز على التنفيذ.</li>
-                  <li><strong>الإعداد يصنع السلوك (The Setup Produces the Behaviour):</strong> السلوك غالباً ناتج عن البيئة والظروف مش مجرد ضعف إرادة. الناس بتعمل الأسهل للبدء وبتتأخر في اللي خطواته كتير؛ خلي الشيء اللي عايزه سهل البدء واللي عايز تتجنبه صعب الوصول.</li>
-                  <li><strong>الحلول السريعة اللي بتفشل (Fixes That Fail):</strong> حل يريحك فوراً بس يزود المشكلة بعدين، زي تغطية عجز آخر الشهر ببطاقة ائتمان فتزيد الأقساط والفوائد الشهر اللي بعده. لو بقيت محتاج نفس الحل أكتر أو بمبالغ أكبر، فالحل نفسه بقى جزء من المشكلة.</li>
-                  <li><strong>الهامش / الفائض الاحتياطي (Slack):</strong> سيب جزء من وقتك وفلوسك غير مخطط له عمداً؛ النظام اللي شغال بكامل طاقته (١٠٠٪) بينهار مع أول ظرف مفاجئ.</li>
+                  <li><strong>الأنظمة أهم من الأهداف (Systems Over Goals):</strong> الهدف ممكن يكون &quot;صفر حوادث&quot;، والنظام هو اللي بتعمله فعلاً في السبrint: كام ساعة للـ debt، كام PR للـ reliability، وإيه اللي بيتأجل تحت ضغط الفيتشرز. الفرق الحقيقي في الروتين اليومي مش في حجم الهدف.</li>
+                  <li><strong>الإعداد يصنع السلوك (The Setup Produces the Behaviour):</strong> السلوك غالباً ناتج عن البيئة مش مجرد ضعف انضباط. لو الـ hotfix أسهل من ما تعمل design review، والـ retry أسهل من ما تقيس الـ query، الفريق هيمشي على الأسهل. خلي الصح سهل والغلط صعب.</li>
+                  <li><strong>الحلول السريعة اللي بتفشل (Fixes That Fail):</strong> حل يريحك فوراً بس يزود المشكلة بعدين—زي تزود الـ timeout أو الـ retries وتغطي الـ slow query، فاليوزر يستنى أكتر والـ pool يتملى أكتر. لو بقيت محتاج نفس الحل أكتر أو بقيم أكبر، فالحل نفسه بقى جزء من المشكلة.</li>
+                  <li><strong>الهامش / الفائض الاحتياطي (Slack):</strong> سيب جزء من الـ capacity والوقت غير ممتلئ عمداً؛ السيستم اللي شغال على ١٠٠٪ CPU أو ١٠٠٪ من السبrint بينهار مع أول spike أو bug مفاجئ.</li>
                 </ul>
 
                 <h2>٦. مواقف حقيقية بتلخص اللعبة كلها</h2>
@@ -131,62 +131,62 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td>زيادة راتب من غير ادخار</td>
-                        <td>شخص دخله ٣٠٠٠ ولا يدخر، زاد لـ ٣٦٠٠ وبعد سنة مازال لا يدخر لأن المصروفات زادت تدريجياً لتطابق الدخل.</td>
-                        <td>غيّر ترتيب حركة الفلوس: حوّل الادخار تلقائياً يوم القبض قبل ما المصاريف تستوعب الزيادة.</td>
+                        <td>نفس الـ timeout كل أسبوع</td>
+                        <td>الفريق بيزوّد الـ timeout ويعمل hotfix، والـ query البطيئة تفضل زي ما هي؛ تحت الضغط يرجع نفس التكت.</td>
+                        <td>غيّر البناء: index / query plan / limit على الـ hot path، وalert على الـ latency قبل ما يوصل للـ timeout.</td>
                       </tr>
                       <tr>
-                        <td>مشغول طول اليوم ومفيش حاجة بتخلص</td>
-                        <td>مصممة تشتغل ٩ ساعات وتترك مشاريع كثيرة مفتوحة لأن موافقة العميل بتاخد أسبوع فتبدأ مشاريع جديدة أثناء الانتظار.</td>
-                        <td>الموافقة هي عنق الزجاجة؛ احجز موعد الاعتماد وقت بدء المشروع ولا تفتح مشاريع جديدة وفيه ٣ منتظرين.</td>
+                        <td>سبرينت مليان ومفيش حاجة بتخلّص</td>
+                        <td>الفريق بيفتح تاسكات كتير لأن الـ review أو الـ QA بتاخد أيام، فيتحوّل الشغل لطابور PRs مفتوحة وcontext switching.</td>
+                        <td>عنق الزجاجة هو الـ review؛ حط WIP limit، احجز وقت مراجعة ثابت، ومتفتحش شغل جديد وفيه ٣ PRs منتظرين.</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <p>
-                  ولو حابب تفرّغ نظام معين قدامك، ارسمه في صفحة واحدة: حط الكمية اللي عايز تغيّرها في النص، واللي بيزودها على الشمال، واللي بينقصها على اليمين، وصلّ الأسهم وحدد الحلقات وابدأ من أكتر عنصر خارج منه أسهم.
+                  ولو حابب تفرّغ نظام معين قدامك، ارسمه في صفحة واحدة: حط الكمية اللي عايز تغيّرها في النص—زي عدد الحوادث أو زمن الـ p99—واللي بيزودها على الشمال، واللي بينقصها على اليمين، وصلّ الأسهم وحدد الحلقات وابدأ من أكتر عنصر خارج منه أسهم.
                 </p>
 
                 <h2>٧. أربعة مستويات للتغيير: من الأضعف للأقوى</h2>
                 <p>لما تحب تعدّل أي نظام، مش كل التعديلات ليها نفس القوة؛ الترتيب التصاعدي من الأضعف للأقوى هو:</p>
                 <ol class="levels-list">
-                  <li><strong>الكميات (Amounts):</strong> تزويد أو تقليل حاجة بسيطة—الأضعف لأن النظام غالباً بيمتصها.</li>
-                  <li><strong>العادات (Habits):</strong> اللي بتعمله يومياً تلقائياً وبيغيّر التدفق على المدى الطويل.</li>
-                  <li><strong>القواعد (Rules):</strong> قرارات مسبقة بتشيل التردد اليومي من جذوره (زي قاعدة ثابتة تقلل المشتتات).</li>
-                  <li><strong>الهدف (The aim):</strong> الأقوى؛ لأن هدف النظام بيحدد إزاي اليوم كله بيتنظم.</li>
+                  <li><strong>الكميات (Amounts):</strong> تزويد الـ timeout أو عدد الـ replicas—الأضعف لأن النظام غالباً بيمتصها.</li>
+                  <li><strong>العادات (Habits):</strong> اللي بتعمله في كل incident—زي postmortem ثابت—وبيغيّر التدفق على المدى الطويل.</li>
+                  <li><strong>القواعد (Rules):</strong> قرارات مسبقة بتشيل التردد (زي: مفيش merge من غير test على الـ hot path، أو مفيش hotfix من غير ticket للسبب الجذري).</li>
+                  <li><strong>الهدف (The aim):</strong> الأقوى؛ لأن هدف الفريق—شحن فيتشرز بأي ثمن ولا reliability ضمن التسليم—بيحدد إزاي الأسبوع كله بيتنظم.</li>
                 </ol>
                 <p>
                   والقاعدة الذهبية في الآخر: لو تغيير فشل مرتين في نفس المستوى، بطّل تضغط أكتر في نفس المستوى وانقل للمستوى الأقوى اللي بعده.
                 </p>
-                <p class="post-tags">#SystemsThinking #التفكير_المنظومي #Habits #LeveragePoints #PersonalFinance #Productivity</p>
+                <p class="post-tags">#SystemsThinking #التفكير_المنظومي #SoftwareEngineering #Backend #Production #Reliability</p>
               </div>
 
               <!-- ========== ENGLISH ========== -->
               <div id="section-en" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-en" lang="en" dir="ltr" hidden>
                 <p>
-                  Around the 25th of every month, the familiar notification lights up your phone: &quot;Insufficient balance&quot; or &quot;Payment successful&quot;—and what&apos;s left is nearly zero. You look around, puzzled: &quot;Where did the money go this month? Last month was the same. The one before that, too.&quot;
+                  A production email lands. Roughly the same ticket. The same timeout. The same hotfix. You open it, patch fast, deploy, and say: &quot;Fixed.&quot; A week later… the same email. The same pressure. The same question: &quot;How did this come back?&quot;
                 </p>
                 <p>
-                  The natural move is a sharp decision in that moment: &quot;That&apos;s it. Next month I won&apos;t spend an extra pound. I&apos;ll be stricter with myself.&quot; And you do enter the new month with steel willpower. Two weeks pass, then three—and suddenly the 25th visits you with the same script.
+                  The natural move is a sharp decision in that moment: &quot;Next time we&apos;ll review more carefully, raise the timeout, and make the retry smarter.&quot; Quiet days pass—then the same ticket returns with the same script.
                 </p>
                 <p>
-                  The difference between someone who keeps fighting the same battle every month and someone who leaves it once is <strong>systems thinking</strong>: the habit of seeing what generates the problem and changing it at the root, instead of battling the symptoms again and again.
+                  The difference between a team that keeps fighting the same battle every week and a team that leaves it once is <strong>systems thinking</strong>: the habit of seeing what generates the problem and changing it at the root, instead of battling production symptoms again and again.
                 </p>
 
                 <h2>1. What you see isn&apos;t the whole picture: Event, Pattern, Structure</h2>
                 <p>
-                  When something breaks in your day or your work, the first thing you notice is the moment of the problem itself—that&apos;s an <strong>Event</strong>. If it happens once and passes, you usually handle it and move on. But when it repeats every month or every week, you&apos;re looking at a <strong>Pattern</strong>.
+                  When something breaks in the system, the first thing you notice is the moment of the problem itself—that&apos;s an <strong>Event</strong>. If it happens once and passes, you usually handle it and move on. But when it repeats every week or every traffic spike, you&apos;re looking at a <strong>Pattern</strong>.
                 </p>
                 <p>
-                  Under that pattern sits a <strong>Structure</strong>: the habits, rules, and arrangements that force the pattern to keep happening. In the end-of-month balance example:
+                  Under that pattern sits a <strong>Structure</strong>: the code, schema, alerts, and process that force the pattern to keep happening. In the recurring timeout example:
                 </p>
                 <ul>
-                  <li><strong>Event:</strong> The money ran out before payday.</li>
-                  <li><strong>Pattern:</strong> This happens every month.</li>
-                  <li><strong>Structure:</strong> All the money sits in one account and gets spent as soon as it arrives—no separation, no arrangement.</li>
+                  <li><strong>Event:</strong> The API timed out in production.</li>
+                  <li><strong>Pattern:</strong> This happens roughly every week under load.</li>
+                  <li><strong>Structure:</strong> A slow query without the right index, retries that hide the pain, and a hotfix that returns the system to &quot;green&quot; without touching the cause.</li>
                 </ul>
                 <p>
-                  Most people put their effort into the &quot;event&quot; because it&apos;s the most visible, even though the same effort put into the &quot;structure&quot; would stop the event from returning at all. The practical rule is simple: if the same problem happened twice, stop patching and look at what preceded it both times; the cause is usually hiding there.
+                  Most teams put their effort into the &quot;event&quot; because it&apos;s the most visible, even though the same effort put into the &quot;structure&quot; would stop the event from returning at all. The practical rule is simple: if the same problem happened twice, stop patching and look at what preceded it both times; the cause is usually hiding there.
                 </p>
 
                 <figure class="post-figure">
@@ -196,18 +196,18 @@
 
                 <h2>2. A pile of sand or a system? And the stock that hides</h2>
                 <p>
-                  You can have many things that still don&apos;t form a system—a pile of sand has countless grains, but they barely affect each other. A <strong>system</strong> is a set of parts that influence one another and work together toward a purpose.
+                  You can have many files and services that still don&apos;t form a system—a pile of sand has countless grains, but they barely affect each other. A <strong>system</strong> is a set of parts that influence one another and work together toward a purpose—like a request moving through API, queue, database, and response.
                 </p>
                 <p>
-                  What matters in a system isn&apos;t the parts alone, but the relationships between them and the purpose of the whole. That&apos;s why changing one part often changes less than you expect: if the relationships and the purpose stay the same, the new piece will ride the same track and you&apos;ll get the same result. Before you change anything in your day, ask: &quot;What around this will stay fixed?&quot; If everything stays fixed, the problem will usually return.
+                  What matters in a system isn&apos;t the parts alone, but the relationships between them and the purpose of the whole. That&apos;s why changing one part often changes less than you expect: if you add replicas and leave the query unchanged, the same pressure returns on the database. Before you change anything, ask: &quot;What around this will stay fixed?&quot; If everything stays fixed, the problem will usually return.
                 </p>
                 <p>And here comes a core distinction between <strong>Stock</strong> and <strong>Flow</strong>:</p>
                 <ul>
-                  <li><strong>Stock</strong> is what accumulates over time—like water in a bathtub, or savings.</li>
-                  <li><strong>Flow</strong> is the rate of inflow and outflow—like the faucet that fills and the drain that empties.</li>
+                  <li><strong>Stock</strong> is what accumulates over time—like tech debt, an open PR queue, or queue depth.</li>
+                  <li><strong>Flow</strong> is the rate of inflow and outflow—like tickets opened, deploys shipped, and reviews finished.</li>
                 </ul>
                 <p>
-                  You can&apos;t change the stock directly; you control what goes in and what goes out, and the stock follows them slowly. That&apos;s why one good month of saving looks like little progress, and many people quit because they watch the total every day while it moves slowly—even though what they actually hold is the flow.
+                  You can&apos;t change the stock directly; you control what goes in and what goes out, and the stock follows them slowly. That&apos;s why one good week of paying down debt looks like little progress if you stare at the total every day—even though what you actually hold is the flow: what you stop adding, and what you finish faster.
                 </p>
 
                 <figure class="post-figure">
@@ -220,28 +220,28 @@
 
                 <h3>A) Reinforcing loops</h3>
                 <p>
-                  A loop that makes something grow or shrink because of its current size. Saved money that earns a return and gets added to the principal produces a larger return the next year. The same loop works against you with debt: unpaid interest is added to the principal, then interest is charged on a larger amount. The loop starts slow, then accelerates—so by the time you feel it clearly, it&apos;s already heavy. That&apos;s why you have to stop a harmful loop while it&apos;s still small.
+                  A loop that makes something grow or shrink because of its current size. Every fast hotfix adds complexity; complexity creates more incidents; incidents demand more hotfixes. The same loop works for you when observability improves: clearer metrics → faster diagnosis → sharper fixes → fewer incidents. The loop starts slow, then accelerates—so by the time you feel it clearly, it&apos;s already heavy. That&apos;s why you have to stop a harmful loop while it&apos;s still small.
                 </p>
 
                 <h3>B) Balancing loops</h3>
                 <p>
-                  A loop that tries to return something to a setpoint—like a thermostat that turns heat on when it cools and off when it warms. Body weight works the same way: after a diet, the body tends to return to a weight it has adapted to. If you push with willpower alone without changing the setpoint itself, the system resists and the effort drains over time. The rule: if you always snap back to the starting point, more willpower won&apos;t fix it; find what pulls you back and change that first.
+                  A loop that tries to return something to a setpoint—like a thermostat. In production: on-call works through the night until the system is &quot;green,&quot; then the team returns to the same feature pressure without changing the setpoint itself. If you push with willpower and overtime alone, the system resists and the effort drains over time. The rule: if you always snap back to the starting point, more work won&apos;t fix it; find what pulls you back and change that first.
                 </p>
 
                 <h3>C) Delays</h3>
                 <p>
-                  The gap between doing something and seeing its result. Like a shower faucet: you turn it toward hot and nothing changes, so you turn it more—then seconds later the water is scalding because hot water was still traveling through the pipe. In life the delay can be months, which makes people either over-correct wrongly or quit before the result arrives. During change, judge yourself at first on whether you kept going—not on the immediate outcome.
+                  The gap between doing something and seeing its result. Like deploying a new index and not seeing the p99 move yet, so you raise the timeout again—then discover the pressure was from another query. In engineering the delay can be hours or traffic spikes, which makes teams either over-correct wrongly or quit before the metric settles. During change, judge yourself first on whether you actually changed the structure—not on whether the email stayed quiet for one night.
                 </p>
 
                 <h2>4. Limits to growth, bottlenecks, and leverage points</h2>
                 <p>
-                  Nothing grows forever; every growth hits a <strong>limit to growth</strong> when a scarce resource runs out. Like a small-business owner who depends on their own direct work until daily time is gone—growth stops no matter how many extra hours they add. When progress stalls, repeating the same approach won&apos;t help—see what ran out and fix that.
+                  Nothing grows forever; every growth hits a <strong>limit to growth</strong> when a scarce resource runs out. Like a service scaling traffic until the database burns CPU or the connection pool fills. When progress stalls, repeating the same approach—more replicas or more retries—won&apos;t help if the scarce resource is the database itself.
                 </p>
                 <p>
-                  In any sequence of steps, the slowest step sets the speed of the whole process—that&apos;s the <strong>bottleneck</strong>. Imagine a restaurant kitchen with four steps that can each handle 40 meals an hour, but the grill only handles 15; no matter how fast you hire or how much you improve the other steps, the kitchen still ships 15 meals an hour until you fix the grill. Find the slowest step, fix only that, then see what became the slowest next.
+                  In any sequence of steps, the slowest step sets the speed of the whole process—that&apos;s the <strong>bottleneck</strong>. Imagine a request: fast API, fast queue, fast worker, but a 150ms DB query; no matter how much you polish the API, end-to-end stays tied to the DB until you fix it. Find the slowest step, fix only that, then see what became the slowest next.
                 </p>
                 <p>
-                  And here is the beauty of <strong>leverage points</strong>: places in the system where a small change produces a large result. Instead of deciding every night that you won&apos;t spend, set an automatic transfer to savings on payday—a change you make once that keeps running on its own.
+                  And here is the beauty of <strong>leverage points</strong>: places in the system where a small change produces a large result. Instead of deciding every night &quot;we&apos;ll review code better,&quot; add an index on the hot path, or alert on the SLO before the timeout reaches the user—a change you make once that keeps running on its own.
                 </p>
 
                 <figure class="post-figure">
@@ -251,10 +251,10 @@
 
                 <h2>5. Goals, environment, failing fixes, and slack</h2>
                 <ul>
-                  <li><strong>Systems over goals:</strong> The goal is the outcome you want; the system is what you actually do on an ordinary day. Many people share the same diet goal—the real difference is the daily routine, not the size of the goal. Decide what you&apos;ll do each day and when, and focus on execution.</li>
-                  <li><strong>The setup produces the behaviour:</strong> Behaviour usually comes from environment and conditions, not mere weak will. People do what&apos;s easiest to start and delay what has many steps; make what you want easy to begin and what you want to avoid hard to reach.</li>
-                  <li><strong>Fixes that fail:</strong> A fix that soothes you immediately but worsens the problem later—like covering an end-of-month shortfall with a credit card, then facing larger installments and interest next month. If you keep needing the same fix more often or for larger amounts, the fix itself has become part of the problem.</li>
-                  <li><strong>Slack:</strong> Leave part of your time and money deliberately unplanned; a system running at 100% capacity collapses at the first surprise.</li>
+                  <li><strong>Systems over goals:</strong> The goal might be &quot;zero incidents&quot;; the system is what you actually do in the sprint—hours for debt, PRs for reliability, and what gets deferred under feature pressure. The real difference is the daily routine, not the size of the goal.</li>
+                  <li><strong>The setup produces the behaviour:</strong> Behaviour usually comes from environment, not mere weak discipline. If a hotfix is easier than a design review, and a retry is easier than measuring the query, the team will take the easy path. Make the right thing easy and the wrong thing hard.</li>
+                  <li><strong>Fixes that fail:</strong> A fix that soothes you immediately but worsens the problem later—like raising the timeout or retries to cover a slow query, so users wait longer and the pool fills more. If you keep needing the same fix more often or with larger values, the fix itself has become part of the problem.</li>
+                  <li><strong>Slack:</strong> Leave part of capacity and time deliberately unused; a system running at 100% CPU or 100% of the sprint collapses at the first spike or surprise bug.</li>
                 </ul>
 
                 <h2>6. Real situations that sum up the whole game</h2>
@@ -269,34 +269,34 @@
                     </thead>
                     <tbody>
                       <tr>
-                        <td>A raise with no saving</td>
-                        <td>Someone earns 3,000 and saves nothing; it rises to 3,600 and a year later they still save nothing because expenses gradually rose to match income.</td>
-                        <td>Change the order of money movement: auto-transfer savings on payday before expenses absorb the raise.</td>
+                        <td>The same timeout every week</td>
+                        <td>The team raises the timeout and ships a hotfix; the slow query stays; under load the same ticket returns.</td>
+                        <td>Change the structure: index / query plan / limit on the hot path, and alert on latency before it becomes a timeout.</td>
                       </tr>
                       <tr>
-                        <td>Busy all day, nothing finishes</td>
-                        <td>A designer works nine hours and leaves many projects open because client approval takes a week, so she starts new projects while waiting.</td>
-                        <td>Approval is the bottleneck; book the review when the project starts, and don&apos;t open new work while three are waiting.</td>
+                        <td>A full sprint where nothing finishes</td>
+                        <td>The team opens many tasks because review or QA takes days, so work turns into an open-PR queue and context switching.</td>
+                        <td>Review is the bottleneck; set a WIP limit, book fixed review time, and don&apos;t open new work while three PRs are waiting.</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <p>
-                  And if you want to empty a specific system onto the page, draw it on one sheet: put the quantity you want to change in the center, what increases it on the left, what decreases it on the right, connect the arrows, mark the loops, and start from the element with the most arrows leaving it.
+                  And if you want to empty a specific system onto the page, draw it on one sheet: put the quantity you want to change in the center—incident count or p99 latency—what increases it on the left, what decreases it on the right, connect the arrows, mark the loops, and start from the element with the most arrows leaving it.
                 </p>
 
                 <h2>7. Four levels of change: from weakest to strongest</h2>
                 <p>When you want to change any system, not all changes have the same power. Ascending from weakest to strongest:</p>
                 <ol class="levels-list">
-                  <li><strong>Amounts:</strong> Raising or lowering a simple quantity—the weakest, because the system often absorbs it.</li>
-                  <li><strong>Habits:</strong> What you do automatically every day; it changes the flow over the long run.</li>
-                  <li><strong>Rules:</strong> Pre-decisions that remove daily hesitation at the root (like a fixed rule that cuts distractions).</li>
-                  <li><strong>The aim:</strong> The strongest; because the system&apos;s purpose decides how the whole day organizes itself.</li>
+                  <li><strong>Amounts:</strong> Raising the timeout or replica count—the weakest, because the system often absorbs it.</li>
+                  <li><strong>Habits:</strong> What you do on every incident—like a fixed postmortem—and it changes the flow over the long run.</li>
+                  <li><strong>Rules:</strong> Pre-decisions that remove hesitation (no merge without a hot-path test; no hotfix without a root-cause ticket).</li>
+                  <li><strong>The aim:</strong> The strongest; because the team&apos;s purpose—ship features at any cost, or reliability as part of delivery—decides how the whole week organizes itself.</li>
                 </ol>
                 <p>
                   And the golden rule at the end: if a change failed twice at the same level, stop pushing harder at that level and move up to the next stronger one.
                 </p>
-                <p class="post-tags">#SystemsThinking #Habits #LeveragePoints #PersonalFinance #Productivity #BehaviourDesign</p>
+                <p class="post-tags">#SystemsThinking #SoftwareEngineering #Backend #Production #Reliability #DevOps</p>
               </div>
             </div>
           </div>
