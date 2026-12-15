@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ليه بنحارب نفس المشكلة كل مرة؟ التفكير المنظومي: الحدث والنمط والبناء، المخزون والتدفق، الحلقات، عنق الزجاجة، ونقاط الرافعة. Why we fight the same problem every month—and how systems thinking changes the structure.">
+  <title>ليه بنحارب نفس المشكلة كل مرة؟ · Systems Thinking | Khaled Alwakeel</title>
+  <link rel="alternate" hreflang="en" href="https://khaledalwakeel.github.io/blog/systems-thinking-stop-fighting-same-problem.html">
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .92rem;
+      margin: 1.25rem 0;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      text-align: start;
+      padding: .55rem .65rem;
+      border-bottom: 1px solid var(--color-border);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .compare-table td {
+      color: var(--color-text-muted);
+    }
+
+    .levels-list {
+      counter-reset: level;
+      list-style: none;
+      padding-inline-start: 0;
+    }
+
+    .levels-list li {
+      position: relative;
+      padding-inline-start: 2.25rem;
+      margin-block: .85rem;
+    }
+
+    .levels-list li::before {
+      counter-increment: level;
+      content: counter(level);
+      position: absolute;
+      inset-inline-start: 0;
+      top: 0;
+      width: 1.6rem;
+      height: 1.6rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: .85rem;
+      font-weight: 700;
+      background: var(--color-accent-dim, color-mix(in srgb, var(--color-accent) 22%, transparent));
+      color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="site-wrapper">
+    <header class="site-header">
+      <div class="container">
+        <div class="header-inner">
+          <div class="site-logo">
+            <a href="../index.html">Khaled Alwakeel</a>
+          </div>
+          <nav>
+            <ul class="nav-links">
+              <li><a href="../index.html#about">About</a></li>
+              <li><a href="../index.html#experience">Experience</a></li>
+              <li><a href="../index.html#skills">Skills</a></li>
+              <li><a href="../index.html#certifications">Certifications</a></li>
+              <li><a href="index.html">Blog</a></li>
+              <li>
+                <a href="../ar/blog/index.html" class="lang-switch" data-lang-target="ar" lang="ar" hreflang="ar">العربية</a>
+              </li>
+              <li>
+                <button type="button" class="theme-toggle" aria-label="Toggle dark/light mode">
+                  <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                  </svg>
+                  <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                  </svg>
+                </button>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <article class="container" style="padding-top: 3rem;">
+        <header class="post-header">
+          <h1 class="post-title">ليه بنحارب نفس المشكلة كل مرة؟</h1>
+          <p class="post-bilingual-subtitle" lang="en">Why Do We Keep Fighting the Same Problem—and When Do We Stop Digging in the Same Spot?</p>
+          <p class="post-meta">December 15, 2026 · العربية المصرية &amp; English</p>
+          <div class="post-share">
+            <span class="post-share-label">Share</span>
+            <a href="#" class="post-share-btn post-share-twitter" aria-label="Share on X (Twitter)" title="Share on X">𝕏</a>
+            <a href="#" class="post-share-btn post-share-linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <button type="button" class="post-share-btn post-share-copy" aria-label="Copy link" title="Copy link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="post-content">
+          <div class="post-lang-tabs" data-post-lang-tabs>
+            <div class="post-lang-tablist" role="tablist" aria-label="Article language">
+              <button type="button" class="post-lang-tab" role="tab" id="tab-post-ar" aria-selected="true" aria-controls="section-ar" tabindex="0">العربية</button>
+              <button type="button" class="post-lang-tab" role="tab" id="tab-post-en" aria-selected="false" aria-controls="section-en" tabindex="-1">English</button>
+            </div>
+            <div class="post-lang-panels">
+
+              <!-- ========== ARABIC ========== -->
+              <div id="section-ar" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-ar" lang="ar" dir="rtl">
+                <p>
+                  يوم ٢٥ في الشهر.. الإشعار المعتاد بيظهر على الموبايل: &quot;رصيدك غير كافٍ&quot; أو &quot;تم الخصم بنجاح&quot; والرصيد بقى قريب من الصفر. بتبص حواليك مستغرب: &quot;أنا صرفت الفلوس فين الشهر ده؟ طب الشهر اللي فات حصل نفس الكلام، واللي قبله!&quot;
+                </p>
+                <p>
+                  الموقف الطبيعي إنك تاخد قرار حاسم في اللحظة دي: &quot;خلاص، الشهر الجاي مش هصرف جنيه زيادة، وهشد على نفسي أكتر.&quot; وبفعل بتدخل الشهر الجديد بحماس وإرادة حديدية، تعدّي أسبوعين، تلاتة، وفجأة.. يوم ٢٥ يرجع يزورك بنفس السيناريو.
+                </p>
+                <p>
+                  الفرق بين شخص يفضل يعيد نفس المعركة كل شهر، وشخص يخرج منها مرة واحدة، هو التفكير المنظومي (Systems Thinking)—عادة إنك تشوف إيه اللي بيولّد المشكلة وتغيّره من جذوره بدل ما تحارب أعراضها كل مرة.
+                </p>
+
+                <h2>١. اللي شايفينه مش كل الصورة: الحدث، النمط، والبناء</h2>
+                <p>
+                  لما حاجة بتبوظ في يومك أو شغلك، أول حاجة بتاخد بالك منها هي لحظة المشكلة نفسها—ودي اسمها حدث (Event). لو حصلت مرة واحدة وعدّت، غالباً بتتعامل معاها وتمشي. لكن لما تتكرر كل شهر أو كل أسبوع، فإنت قدام نمط (Pattern).
+                </p>
+                <p>
+                  تحت النمط ده في بناء أو نظام (Structure): العادات، القواعد، والترتيبات اللي بتخلي النمط ده يحصل غصب عنك. في مثال رصيد آخر الشهر:
+                </p>
+                <ul>
+                  <li><strong>الحدث:</strong> الفلوس خلصت قبل يوم القبض.</li>
+                  <li><strong>النمط:</strong> ده بيحصل كل شهر.</li>
+                  <li><strong>البناء:</strong> الفلوس كلها قاعدة في حساب واحد وبتتصرف أول ما تدخل من غير فصل أو ترتيب.</li>
+                </ul>
+                <p>
+                  أغلب الناس بتحط مجهودها في &quot;الحدث&quot; لأنه الأكثر وضوحاً، مع إن نفس المجهود لو اتحط في &quot;البناء&quot; بيمنع الحدث من إنه يرجع أصلاً. القاعدة العملية هنا بسيطة: لو نفس المشكلة حصلت مرتين، بطّل ترقيع وبصّ إيه اللي حصل قبلها في المرتين؛ غالباً السبب مستخبي هناك.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-iceberg.jpg" alt="جبل جليد: القمة Event، الطبقة الوسطى Pattern، والقاعدة Structure مع تروس وأنابيب مترابطة" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">جبل الجليد: اللي فوق المية هو الحدث؛ تحت السطح النمط؛ وفي القاع البناء اللي بيولّد الاتنين.</figcaption>
+                </figure>
+
+                <h2>٢. كومة الرمل ولا نظام؟ والمخزون اللي بيستخبى</h2>
+                <p>
+                  ممكن يكون عندك حاجات كتير ومش بتشكل نظام؛ كومة رمل مثلاً فيها حبات كتير، بس حباتها لا تأثر في بعضها. أما النظام (System) فهو مجموعة أجزاء بتأثر في بعض وبتشتغل مع بعض نحو هدف معين.
+                </p>
+                <p>
+                  المهم في النظام مش الأجزاء لوحدها، لكن العلاقات بين الأجزاء وهدف النظام كله. عشان كده تغيير جزء واحد بس غالباً بيغير أقل مما تتوقع: لو العلاقات والهدف فضلوا زي ما هم، الجزء الجديد هيمشي على نفس السكة وهترجع نفس النتيجة. قبل ما تغيّر أي حاجة في يومك، اسأل: &quot;إيه اللي حوالين الحاجة دي هيفضل ثابت؟&quot; لو كل حاجة ثابتة، المشكلة غالباً هترجع.
+                </p>
+                <p>ومن هنا ييجي فرق جوهري بين المخزون (Stock) والتدفق (Flow):</p>
+                <ul>
+                  <li><strong>المخزون</strong> هو اللي بيتراكم مع الوقت—زي المية في البانيو أو فلوس الادخار.</li>
+                  <li><strong>التدفق</strong> هو معدل الدخول والخروج—زي الحنفية اللي بتملى والبالوعة اللي بتفضي.</li>
+                </ul>
+                <p>
+                  إنت مش بتقدر تغيّر المخزون مباشرةً؛ إنت بتتحكم في اللي بيدخل واللي بيخرج، والمخزون بيتبعهم ببطء. عشان كده شهر واحد كويس في الادخار بيبان أثره قليل، وناس كتير بتزهق لأنها بتراقب الإجمالي كل يوم وهو بيتحرك ببطء، مع إن اللي في إيدها فعلاً هو التدفق.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-bathtub.jpg" alt="بانيو في المنتصف مكتوب عليه Stock، أنبوب دخول Inflow، ومخرج تصريف Outflow" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">البانيو والمخزون والتدفق: إنت بتتحكم في الدخول والخروج؛ المخزون بيتبعهم ببطء.</figcaption>
+                </figure>
+
+                <h2>٣. الحلقات الخفية والتأخيرات اللي بتخدعنا</h2>
+                <p>في كواليس أي نظام شغالة حلقتان رئيسيتان:</p>
+
+                <h3>أ) حلقات التعزيز (Reinforcing Loops)</h3>
+                <p>
+                  حلقة بتخلي الحاجة تكبر أو تقل بسبب حجمها الحالي. الفلوس المدخرة لما تجيب عائد وتضاف للأصل، السنة اللي بعدها العائد يكبر أكتر. ونفس الحلقة بتشتغل ضدك في الديون: الفوائد غير المدفوعة بتتضاف للدين فتتحسب عليها فوائد أكتر. الحلقة دي بتبدأ بطيئة وبعدين تسرّع، فلما تحس بيها بوضوح بتكون بقت تقيلة—عشان كده لازم توقف أي حلقة ضارة وهي لسه صغيرة.
+                </p>
+
+                <h3>ب) حلقات التوازن (Balancing Loops)</h3>
+                <p>
+                  حلقة بتحاول ترجع الشيء لنقطة ضبط معينة، زي الثرموستات اللي بيشغل التدفئة لما الجو يبرد ويفصلها لما يسخن. وزن الجسم بيشتغل بنفس الطريقة: بعد دايت، الجسم بيميل للرجوع لوزن اعتاد عليه. لو ضغطت بالإرادة بس من غير ما تغيّر نقطة الضبط نفسها، النظام هيقاوم والمجهود هيفضى مع الوقت. القاعدة: لو دايماً بترجع لنقطة البداية، زود الإرادة مش هيحل؛ شوف إيه اللي بيشدك لورا وغيّره الأول.
+                </p>
+
+                <h3>ج) التأخيرات (Delays)</h3>
+                <p>
+                  الفجوة بين إنك تعمل حاجة وبين إنك تشوف نتيجتها. زي حنفية الدش: تلفها ناحية السخن ومفيش حاجة تتغير، فتلفها أكتر، وبعد ثواني المية تبقى سخنة بزيادة لأن المية السخنة كانت لسه ماشية في الماسورة. في الحياة التأخير ممكن يكون شهور، وده بيخلي الناس يا إما تضغط بزيادة غلط، أو تستسلم قبل النتيجة ما توصل. وقت التغيير، احكم على نفسك في البداية هل استمريت ولا لأ، مش على النتيجة الفورية.
+                </p>
+
+                <h2>٤. حدود النمو، عنق الزجاجة، ونقاط الرافعة</h2>
+                <p>
+                  مفيش حاجة بتكبر للأبد؛ كل نمو بيصطدم بـ حد للنمو (Limits to Growth) لما يخلص مورد محدود. زي صاحب مشروع صغير بيعتمد على شغله المباشر لحد ما يخلص وقته اليومي فيتوقف النمو مهما اشتغل ساعات إضافية. لما التقدم يثبت، تكرار نفس الأسلوب مش هينفع—شوف إيه اللي خلص منك وعالجه.
+                </p>
+                <p>
+                  وفي أي خطوات متتابعة، أبطأ خطوة بتحدد سرعة العملية كلها—ده عنق الزجاجة (Bottleneck). تخيل مطبخ مطعم أربع خطوات فيه بتشيل ٤٠ وجبة في الساعة، لكن الشواية بتشيل ١٥ بس؛ مهما تجيب عامل أسرع أو تحسّن خطوات تانية، المطبخ هيطلع ١٥ وجبة في الساعة لحد ما تعالج الشواية. حدد الخطوة الأبطأ وعالجها هي بس، وبعدين شوف إيه اللي بقى أبطأ بعدها.
+                </p>
+                <p>
+                  وهنا يظهر جمال نقاط الرافعة (Leverage Points): أماكن في النظام تغيير صغير فيها يطلع نتيجة كبيرة. بدل ما تقرر كل يوم بالليل إنك متصرفش، اعمل تحويل تلقائي للادخار يوم القبض—تغيير تعمله مرة واحدة ويفضل شغال لوحده.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-bottleneck-leverage.jpg" alt="نصف يوضح عنق زجاجة في خطوات متتابعة، والنصف الآخر رافعة صغيرة ترفع كتلة كبيرة" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">عنق الزجاجة يحدد السرعة كلها؛ نقطة الرافعة تغيّر صغير بنتيجة كبيرة.</figcaption>
+                </figure>
+
+                <h2>٥. الأهداف، البيئة، الحلول الخادعة، والهامش الآمن</h2>
+                <ul>
+                  <li><strong>الأنظمة أهم من الأهداف (Systems Over Goals):</strong> الهدف هو النتيجة اللي نفسك فيها، والنظام هو اللي بتعمله فعلاً في يومك العادي. ناس كتير هدفها واحد في الدايت، والفرق الحقيقي في الروتين اليومي مش في حجم الهدف. حدد هتعمل إيه كل يوم وإمتى، وركّز على التنفيذ.</li>
+                  <li><strong>الإعداد يصنع السلوك (The Setup Produces the Behaviour):</strong> السلوك غالباً ناتج عن البيئة والظروف مش مجرد ضعف إرادة. الناس بتعمل الأسهل للبدء وبتتأخر في اللي خطواته كتير؛ خلي الشيء اللي عايزه سهل البدء واللي عايز تتجنبه صعب الوصول.</li>
+                  <li><strong>الحلول السريعة اللي بتفشل (Fixes That Fail):</strong> حل يريحك فوراً بس يزود المشكلة بعدين، زي تغطية عجز آخر الشهر ببطاقة ائتمان فتزيد الأقساط والفوائد الشهر اللي بعده. لو بقيت محتاج نفس الحل أكتر أو بمبالغ أكبر، فالحل نفسه بقى جزء من المشكلة.</li>
+                  <li><strong>الهامش / الفائض الاحتياطي (Slack):</strong> سيب جزء من وقتك وفلوسك غير مخطط له عمداً؛ النظام اللي شغال بكامل طاقته (١٠٠٪) بينهار مع أول ظرف مفاجئ.</li>
+                </ul>
+
+                <h2>٦. مواقف حقيقية بتلخص اللعبة كلها</h2>
+                <div style="overflow-x: auto;">
+                  <table class="compare-table">
+                    <thead>
+                      <tr>
+                        <th>الموقف</th>
+                        <th>اللي بيحصل فعلياً</th>
+                        <th>التعديل المنظومي العملي</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>زيادة راتب من غير ادخار</td>
+                        <td>شخص دخله ٣٠٠٠ ولا يدخر، زاد لـ ٣٦٠٠ وبعد سنة مازال لا يدخر لأن المصروفات زادت تدريجياً لتطابق الدخل.</td>
+                        <td>غيّر ترتيب حركة الفلوس: حوّل الادخار تلقائياً يوم القبض قبل ما المصاريف تستوعب الزيادة.</td>
+                      </tr>
+                      <tr>
+                        <td>مشغول طول اليوم ومفيش حاجة بتخلص</td>
+                        <td>مصممة تشتغل ٩ ساعات وتترك مشاريع كثيرة مفتوحة لأن موافقة العميل بتاخد أسبوع فتبدأ مشاريع جديدة أثناء الانتظار.</td>
+                        <td>الموافقة هي عنق الزجاجة؛ احجز موعد الاعتماد وقت بدء المشروع ولا تفتح مشاريع جديدة وفيه ٣ منتظرين.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  ولو حابب تفرّغ نظام معين قدامك، ارسمه في صفحة واحدة: حط الكمية اللي عايز تغيّرها في النص، واللي بيزودها على الشمال، واللي بينقصها على اليمين، وصلّ الأسهم وحدد الحلقات وابدأ من أكتر عنصر خارج منه أسهم.
+                </p>
+
+                <h2>٧. أربعة مستويات للتغيير: من الأضعف للأقوى</h2>
+                <p>لما تحب تعدّل أي نظام، مش كل التعديلات ليها نفس القوة؛ الترتيب التصاعدي من الأضعف للأقوى هو:</p>
+                <ol class="levels-list">
+                  <li><strong>الكميات (Amounts):</strong> تزويد أو تقليل حاجة بسيطة—الأضعف لأن النظام غالباً بيمتصها.</li>
+                  <li><strong>العادات (Habits):</strong> اللي بتعمله يومياً تلقائياً وبيغيّر التدفق على المدى الطويل.</li>
+                  <li><strong>القواعد (Rules):</strong> قرارات مسبقة بتشيل التردد اليومي من جذوره (زي قاعدة ثابتة تقلل المشتتات).</li>
+                  <li><strong>الهدف (The aim):</strong> الأقوى؛ لأن هدف النظام بيحدد إزاي اليوم كله بيتنظم.</li>
+                </ol>
+                <p>
+                  والقاعدة الذهبية في الآخر: لو تغيير فشل مرتين في نفس المستوى، بطّل تضغط أكتر في نفس المستوى وانقل للمستوى الأقوى اللي بعده.
+                </p>
+                <p class="post-tags">#SystemsThinking #التفكير_المنظومي #Habits #LeveragePoints #PersonalFinance #Productivity</p>
+              </div>
+
+              <!-- ========== ENGLISH ========== -->
+              <div id="section-en" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-en" lang="en" dir="ltr" hidden>
+                <p>
+                  Around the 25th of every month, the familiar notification lights up your phone: &quot;Insufficient balance&quot; or &quot;Payment successful&quot;—and what&apos;s left is nearly zero. You look around, puzzled: &quot;Where did the money go this month? Last month was the same. The one before that, too.&quot;
+                </p>
+                <p>
+                  The natural move is a sharp decision in that moment: &quot;That&apos;s it. Next month I won&apos;t spend an extra pound. I&apos;ll be stricter with myself.&quot; And you do enter the new month with steel willpower. Two weeks pass, then three—and suddenly the 25th visits you with the same script.
+                </p>
+                <p>
+                  The difference between someone who keeps fighting the same battle every month and someone who leaves it once is <strong>systems thinking</strong>: the habit of seeing what generates the problem and changing it at the root, instead of battling the symptoms again and again.
+                </p>
+
+                <h2>1. What you see isn&apos;t the whole picture: Event, Pattern, Structure</h2>
+                <p>
+                  When something breaks in your day or your work, the first thing you notice is the moment of the problem itself—that&apos;s an <strong>Event</strong>. If it happens once and passes, you usually handle it and move on. But when it repeats every month or every week, you&apos;re looking at a <strong>Pattern</strong>.
+                </p>
+                <p>
+                  Under that pattern sits a <strong>Structure</strong>: the habits, rules, and arrangements that force the pattern to keep happening. In the end-of-month balance example:
+                </p>
+                <ul>
+                  <li><strong>Event:</strong> The money ran out before payday.</li>
+                  <li><strong>Pattern:</strong> This happens every month.</li>
+                  <li><strong>Structure:</strong> All the money sits in one account and gets spent as soon as it arrives—no separation, no arrangement.</li>
+                </ul>
+                <p>
+                  Most people put their effort into the &quot;event&quot; because it&apos;s the most visible, even though the same effort put into the &quot;structure&quot; would stop the event from returning at all. The practical rule is simple: if the same problem happened twice, stop patching and look at what preceded it both times; the cause is usually hiding there.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-iceberg.jpg" alt="Iceberg diagram: tip labeled Event, middle layer Pattern, deep base Structure with gears and pipes" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">The iceberg: above water is the event; below the surface is the pattern; at the base is the structure that generates both.</figcaption>
+                </figure>
+
+                <h2>2. A pile of sand or a system? And the stock that hides</h2>
+                <p>
+                  You can have many things that still don&apos;t form a system—a pile of sand has countless grains, but they barely affect each other. A <strong>system</strong> is a set of parts that influence one another and work together toward a purpose.
+                </p>
+                <p>
+                  What matters in a system isn&apos;t the parts alone, but the relationships between them and the purpose of the whole. That&apos;s why changing one part often changes less than you expect: if the relationships and the purpose stay the same, the new piece will ride the same track and you&apos;ll get the same result. Before you change anything in your day, ask: &quot;What around this will stay fixed?&quot; If everything stays fixed, the problem will usually return.
+                </p>
+                <p>And here comes a core distinction between <strong>Stock</strong> and <strong>Flow</strong>:</p>
+                <ul>
+                  <li><strong>Stock</strong> is what accumulates over time—like water in a bathtub, or savings.</li>
+                  <li><strong>Flow</strong> is the rate of inflow and outflow—like the faucet that fills and the drain that empties.</li>
+                </ul>
+                <p>
+                  You can&apos;t change the stock directly; you control what goes in and what goes out, and the stock follows them slowly. That&apos;s why one good month of saving looks like little progress, and many people quit because they watch the total every day while it moves slowly—even though what they actually hold is the flow.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-bathtub.jpg" alt="Bathtub labeled Stock with Inflow pipe and Outflow drain" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">The bathtub: you control inflow and outflow; the stock follows them slowly.</figcaption>
+                </figure>
+
+                <h2>3. Hidden loops and the delays that fool us</h2>
+                <p>Behind the scenes of any system, two main kinds of loops are at work:</p>
+
+                <h3>A) Reinforcing loops</h3>
+                <p>
+                  A loop that makes something grow or shrink because of its current size. Saved money that earns a return and gets added to the principal produces a larger return the next year. The same loop works against you with debt: unpaid interest is added to the principal, then interest is charged on a larger amount. The loop starts slow, then accelerates—so by the time you feel it clearly, it&apos;s already heavy. That&apos;s why you have to stop a harmful loop while it&apos;s still small.
+                </p>
+
+                <h3>B) Balancing loops</h3>
+                <p>
+                  A loop that tries to return something to a setpoint—like a thermostat that turns heat on when it cools and off when it warms. Body weight works the same way: after a diet, the body tends to return to a weight it has adapted to. If you push with willpower alone without changing the setpoint itself, the system resists and the effort drains over time. The rule: if you always snap back to the starting point, more willpower won&apos;t fix it; find what pulls you back and change that first.
+                </p>
+
+                <h3>C) Delays</h3>
+                <p>
+                  The gap between doing something and seeing its result. Like a shower faucet: you turn it toward hot and nothing changes, so you turn it more—then seconds later the water is scalding because hot water was still traveling through the pipe. In life the delay can be months, which makes people either over-correct wrongly or quit before the result arrives. During change, judge yourself at first on whether you kept going—not on the immediate outcome.
+                </p>
+
+                <h2>4. Limits to growth, bottlenecks, and leverage points</h2>
+                <p>
+                  Nothing grows forever; every growth hits a <strong>limit to growth</strong> when a scarce resource runs out. Like a small-business owner who depends on their own direct work until daily time is gone—growth stops no matter how many extra hours they add. When progress stalls, repeating the same approach won&apos;t help—see what ran out and fix that.
+                </p>
+                <p>
+                  In any sequence of steps, the slowest step sets the speed of the whole process—that&apos;s the <strong>bottleneck</strong>. Imagine a restaurant kitchen with four steps that can each handle 40 meals an hour, but the grill only handles 15; no matter how fast you hire or how much you improve the other steps, the kitchen still ships 15 meals an hour until you fix the grill. Find the slowest step, fix only that, then see what became the slowest next.
+                </p>
+                <p>
+                  And here is the beauty of <strong>leverage points</strong>: places in the system where a small change produces a large result. Instead of deciding every night that you won&apos;t spend, set an automatic transfer to savings on payday—a change you make once that keeps running on its own.
+                </p>
+
+                <figure class="post-figure">
+                  <img src="../assets/blog/systems-thinking-bottleneck-leverage.jpg" alt="Split diagram: bottleneck in a process sequence, and a small lever lifting a large result" class="post-image post-image--infographic" width="1200" height="675" loading="lazy" decoding="async">
+                  <figcaption class="post-figure-caption">The bottleneck sets the whole speed; a leverage point is a small push with a large result.</figcaption>
+                </figure>
+
+                <h2>5. Goals, environment, failing fixes, and slack</h2>
+                <ul>
+                  <li><strong>Systems over goals:</strong> The goal is the outcome you want; the system is what you actually do on an ordinary day. Many people share the same diet goal—the real difference is the daily routine, not the size of the goal. Decide what you&apos;ll do each day and when, and focus on execution.</li>
+                  <li><strong>The setup produces the behaviour:</strong> Behaviour usually comes from environment and conditions, not mere weak will. People do what&apos;s easiest to start and delay what has many steps; make what you want easy to begin and what you want to avoid hard to reach.</li>
+                  <li><strong>Fixes that fail:</strong> A fix that soothes you immediately but worsens the problem later—like covering an end-of-month shortfall with a credit card, then facing larger installments and interest next month. If you keep needing the same fix more often or for larger amounts, the fix itself has become part of the problem.</li>
+                  <li><strong>Slack:</strong> Leave part of your time and money deliberately unplanned; a system running at 100% capacity collapses at the first surprise.</li>
+                </ul>
+
+                <h2>6. Real situations that sum up the whole game</h2>
+                <div style="overflow-x: auto;">
+                  <table class="compare-table">
+                    <thead>
+                      <tr>
+                        <th>Situation</th>
+                        <th>What actually happens</th>
+                        <th>Practical systems fix</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>A raise with no saving</td>
+                        <td>Someone earns 3,000 and saves nothing; it rises to 3,600 and a year later they still save nothing because expenses gradually rose to match income.</td>
+                        <td>Change the order of money movement: auto-transfer savings on payday before expenses absorb the raise.</td>
+                      </tr>
+                      <tr>
+                        <td>Busy all day, nothing finishes</td>
+                        <td>A designer works nine hours and leaves many projects open because client approval takes a week, so she starts new projects while waiting.</td>
+                        <td>Approval is the bottleneck; book the review when the project starts, and don&apos;t open new work while three are waiting.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p>
+                  And if you want to empty a specific system onto the page, draw it on one sheet: put the quantity you want to change in the center, what increases it on the left, what decreases it on the right, connect the arrows, mark the loops, and start from the element with the most arrows leaving it.
+                </p>
+
+                <h2>7. Four levels of change: from weakest to strongest</h2>
+                <p>When you want to change any system, not all changes have the same power. Ascending from weakest to strongest:</p>
+                <ol class="levels-list">
+                  <li><strong>Amounts:</strong> Raising or lowering a simple quantity—the weakest, because the system often absorbs it.</li>
+                  <li><strong>Habits:</strong> What you do automatically every day; it changes the flow over the long run.</li>
+                  <li><strong>Rules:</strong> Pre-decisions that remove daily hesitation at the root (like a fixed rule that cuts distractions).</li>
+                  <li><strong>The aim:</strong> The strongest; because the system&apos;s purpose decides how the whole day organizes itself.</li>
+                </ol>
+                <p>
+                  And the golden rule at the end: if a change failed twice at the same level, stop pushing harder at that level and move up to the next stronger one.
+                </p>
+                <p class="post-tags">#SystemsThinking #Habits #LeveragePoints #PersonalFinance #Productivity #BehaviourDesign</p>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            <a href="index.html">&larr; Back to Blog</a>
+          </p>
+        </div>
+      </article>
+      <section class="giscus-section container" aria-label="Comments">
+        <div id="giscus-container"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <ul class="footer-links">
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#experience">Experience</a></li>
+          <li><a href="../index.html#skills">Skills</a></li>
+          <li><a href="../index.html#certifications">Certifications</a></li>
+          <li><a href="index.html">Blog</a></li>
+          <li><a href="mailto:Khaled_elwakeel@outlook.com">Contact</a></li>
+        </ul>
+        <p class="copyright">&copy; 2026 Khaled Alwakeel</p>
+      </div>
+    </footer>
+  </div>
+  <script src="../js/main.js"></script>
+  <script src="../js/giscus.js" defer></script>
+</body>
+</html>

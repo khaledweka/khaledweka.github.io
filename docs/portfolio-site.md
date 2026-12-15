@@ -9,6 +9,8 @@ khaledweka.github.io/
 ├── index.html          # Home (English): CV sections (About, Experience, Skills, Certifications)
 ├── blog/
 │   ├── index.html      # Blog listing (English)
+│   ├── systems-thinking-stop-fighting-same-problem.html  # Bilingual AR/EN
+│   ├── database-indexes-and-caching.html
 │   ├── fintech-logistics-architecture.html
 │   ├── welcome-post.html
 │   └── restful-api-design.html
@@ -22,6 +24,7 @@ khaledweka.github.io/
 │   └── main.js
 └── docs/
     ├── portfolio-site.md
+    ├── database-indexes-and-caching.md
     └── fintech-logistics-architecture.md   # Reference architecture summary
 ```
 
