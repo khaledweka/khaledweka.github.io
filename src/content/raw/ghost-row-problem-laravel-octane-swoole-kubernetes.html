@@ -1,0 +1,372 @@
+<article class="container ghost-post" style="padding-top: 3rem;">
+        <header class="post-header">
+          <h1 class="post-title">The Ghost Row Problem: Laravel Octane + Swoole in Kubernetes</h1>
+          <p class="post-meta">April 14, 2026</p>
+          <div class="post-share">
+            <span class="post-share-label">Share</span>
+            <a href="#" class="post-share-btn post-share-twitter" aria-label="Share on X (Twitter)" title="Share on X">𝕏</a>
+            <a href="#" class="post-share-btn post-share-linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <button type="button" class="post-share-btn post-share-copy" aria-label="Copy link" title="Copy link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="post-content ghost-content">
+          <p class="ghost-intro">How persistent database connections in Swoole workers can create phantom transactions that silently eat your INSERT operations — and three battle-tested strategies to prevent it without sacrificing performance.</p>
+          <p class="ghost-meta">Production Debugging · 12 min read · Laravel · Octane · Swoole · Kubernetes</p>
+
+<nav class="toc">
+      <div class="toc-title">Table of Contents</div>
+      <ol>
+        <li><a href="#setup">The Setup — Octane + Swoole in Production</a></li>
+        <li><a href="#ghost">What Is a Ghost Row?</a></li>
+        <li><a href="#why">Why Swoole Workers Carry Dirty State</a></li>
+        <li><a href="#sequence">The Kill Sequence — Step by Step</a></li>
+        <li><a href="#disconnect">The Nuclear Option: DisconnectFromDatabases</a></li>
+        <li><a href="#guard">The Balanced Fix: RequestReceived Guard</a></li>
+        <li><a href="#code">Defensive Code Patterns</a></li>
+        <li><a href="#comparison">Comparison: Which Strategy to Use</a></li>
+        <li><a href="#redis">What About Redis?</a></li>
+        <li><a href="#final">Final Production Config</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="setup">The Setup — Octane + Swoole in Production</h2>
+    <p>
+      Laravel Octane with Swoole is a massive performance upgrade. Instead of bootstrapping your entire application on every HTTP request (like PHP-FPM does), Swoole keeps your application in memory and reuses long-lived workers to handle requests. The result: dramatically lower latency, higher throughput, and significantly less overhead.
+    </p>
+    <p>
+      But this architecture introduces a class of bugs that doesn't exist in traditional PHP. The most dangerous one involves <strong>database connection persistence</strong>.
+    </p>
+    <p>
+      In PHP-FPM, every request gets a fresh process. Fresh memory, fresh connections, fresh state. When the request ends, everything is destroyed. It's inefficient, but it's safe.
+    </p>
+    <p>
+      In Swoole, workers are long-lived. Database connections persist across hundreds of requests. And that's where ghost rows come from.
+    </p>
+
+    <h2 id="ghost">What Is a Ghost Row?</h2>
+    <p>
+      A ghost row is an INSERT that your application believes succeeded — it gets a valid auto-increment ID, builds a successful response, returns HTTP 201 — but the row never actually persists to disk. Moments later, it vanishes from the database. The auto-increment counter moves forward (InnoDB never rolls that back), so you're left with a valid-looking ID that points to nothing.
+    </p>
+    <div class="callout callout-danger">
+      <div class="callout-title">The Danger</div>
+      <p>Your API returns <code>{ "id": 247, "status": "created" }</code> to the client. The client stores this ID, builds UI around it, maybe triggers downstream processes. But <code>SELECT * FROM claims WHERE id = 247</code> returns empty. The row never existed — or rather, it existed for a few milliseconds inside an uncommitted transaction.</p>
+    </div>
+
+    <h2 id="why">Why Swoole Workers Carry Dirty State</h2>
+    <p>
+      The root cause is a <strong>phantom transaction</strong> — an uncommitted <code>BEGIN</code> left behind by a previous request on the same worker. This happens when:
+    </p>
+    <p>
+      A request starts a transaction but hits an unhandled exception, a timeout, or a connection hiccup before <code>COMMIT</code> or <code>ROLLBACK</code> executes. In PHP-FPM, the process dies and MySQL auto-rolls back. In Swoole, the worker survives. The connection survives. The uncommitted <code>BEGIN</code> survives.
+    </p>
+    <p>
+      The next request hits the same worker, inherits the same connection, and calls <code>DB::transaction()</code>. Laravel sees an existing connection with an open transaction. Instead of issuing a new <code>BEGIN</code>, it creates a <strong>savepoint</strong> — a nested checkpoint inside the existing transaction.
+    </p>
+
+    <h2 id="sequence">The Kill Sequence — Step by Step</h2>
+    <div class="diagram">
+      <div class="diagram-title">Request A → Worker #1 (leaves dirty state)</div>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-marker ok">1</span><div class="flow-content"><strong>BEGIN</strong> — transaction starts</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker ok">2</span><div class="flow-content">INSERT / UPDATE operations execute</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker bad">3</span><div class="flow-content"><strong>Exception / timeout occurs</strong> — COMMIT never fires</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker warn">4</span><div class="flow-content">Worker returns to pool with <strong>open transaction on connection</strong></div></div>
+      </div>
+    </div>
+
+    <div class="diagram">
+      <div class="diagram-title">Request B → Same Worker #1 (your claim creation)</div>
+      <div class="flow">
+        <div class="flow-step"><span class="flow-marker info">1</span><div class="flow-content"><code>DB::transaction()</code> called — Laravel sees existing open transaction</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker warn">2</span><div class="flow-content"><strong>SAVEPOINT trans2</strong> created (not a new BEGIN)</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker ok">3</span><div class="flow-content">INSERT INTO claims — row appears, auto_increment ID = 247</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker ok">4</span><div class="flow-content"><strong>RELEASE SAVEPOINT</strong> — savepoint succeeds ✓</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker ok">5</span><div class="flow-content">API returns <code>201 Created { id: 247 }</code> to client</div></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step"><span class="flow-marker bad">6</span><div class="flow-content"><strong>Outer phantom transaction rolls back</strong> — claim row vanishes. ID 247 is consumed forever.</div></div>
+      </div>
+    </div>
+
+    <div class="callout callout-warning">
+      <div class="callout-title">Why this is hard to catch</div>
+      <p><strong>Intermittent:</strong> Only triggers when a worker's previous request left a dirty connection — maybe 1 in 500 requests.</p>
+      <p><strong>Invisible:</strong> Logging inside the transaction closure shows success because the savepoint really did release.</p>
+      <p><strong>Time-dependent:</strong> If you query immediately after the response, the row might still be visible (the phantom transaction hasn't rolled back yet).</p>
+    </div>
+
+    <h2 id="disconnect">The Nuclear Option: DisconnectFromDatabases</h2>
+    <p>Laravel Octane ships with a built-in listener for exactly this scenario:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>config/octane.php</span></div>
+      <pre><code><span class="cm">// In OperationTerminated listeners:</span>
+<span class="cls">OperationTerminated</span>::<span class="kw">class</span> => [
+    <span class="cls">FlushOnce</span>::<span class="kw">class</span>,
+    <span class="cls">FlushTemporaryContainerInstances</span>::<span class="kw">class</span>,
+    \<span class="cls">Laravel\Octane\Listeners\DisconnectFromDatabases</span>::<span class="kw">class</span>,
+],</code></pre>
+    </div>
+    <p>
+      This closes all database connections after every request. The next request opens a fresh connection. MySQL auto-rolls back any pending transaction on connection close. Problem solved.
+    </p>
+    <p>
+      <strong>The trade-off:</strong> You lose persistent connections — Octane's main performance advantage. Every request now pays the TCP handshake + authentication cost (~1–5ms within a Kubernetes cluster). For high-throughput APIs, this adds up.
+    </p>
+
+    <h2 id="guard">The Balanced Fix: RequestReceived Guard</h2>
+    <p>
+      If you want to keep persistent connections for performance, you can add a guard that checks for dirty state <strong>before</strong> each request:
+    </p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>app/Listeners/EnsureCleanDatabaseState.php</span></div>
+      <pre><code><span class="kw">namespace</span> App\Listeners;
+
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="cls">DB</span>;
+<span class="kw">use</span> Illuminate\Support\Facades\<span class="cls">Log</span>;
+
+<span class="kw">class</span> <span class="cls">EnsureCleanDatabaseState</span>
+{
+    <span class="kw">public function</span> <span class="fn">handle</span>(<span class="var">$event</span>): <span class="kw">void</span>
+    {
+        <span class="kw">foreach</span> (<span class="cls">DB</span>::<span class="fn">getConnections</span>() <span class="kw">as</span> <span class="var">$name</span> => <span class="var">$connection</span>) {
+            <span class="cm">// Kill phantom transactions</span>
+            <span class="kw">if</span> (<span class="var">$connection</span>-><span class="fn">transactionLevel</span>() > <span class="var">0</span>) {
+                <span class="cls">Log</span>::<span class="fn">warning</span>(<span class="str">'Phantom transaction detected'</span>, [
+                    <span class="str">'connection'</span> => <span class="var">$name</span>,
+                    <span class="str">'level'</span>      => <span class="var">$connection</span>-><span class="fn">transactionLevel</span>(),
+                    <span class="str">'worker_pid'</span> => <span class="fn">getmypid</span>(),
+                ]);
+
+                <span class="var">$connection</span>-><span class="fn">rollBack</span>(<span class="var">0</span>);
+            }
+
+            <span class="cm">// Verify connection is alive (handles K8s pod restarts)</span>
+            <span class="kw">try</span> {
+                <span class="var">$connection</span>-><span class="fn">getPdo</span>()-><span class="fn">query</span>(<span class="str">'SELECT 1'</span>);
+            } <span class="kw">catch</span> (\<span class="cls">Throwable</span> <span class="var">$e</span>) {
+                <span class="cls">Log</span>::<span class="fn">warning</span>(<span class="str">'Stale connection, reconnecting'</span>, [
+                    <span class="str">'connection'</span> => <span class="var">$name</span>,
+                    <span class="str">'worker_pid'</span> => <span class="fn">getmypid</span>(),
+                ]);
+
+                <span class="var">$connection</span>-><span class="fn">reconnect</span>();
+            }
+        }
+    }
+}</code></pre>
+    </div>
+
+    <p>Register it on <code>RequestReceived</code>:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>config/octane.php</span></div>
+      <pre><code><span class="cls">RequestReceived</span>::<span class="kw">class</span> => [
+    \<span class="cls">App\Listeners\EnsureCleanDatabaseState</span>::<span class="kw">class</span>,
+    \<span class="cls">App\Listeners\EnsureCleanRedisState</span>::<span class="kw">class</span>,
+],</code></pre>
+    </div>
+
+    <div class="callout callout-success">
+      <div class="callout-title">What this catches</div>
+      <p>Open transactions from previous requests, dead connections after pod restarts or network blips, and transaction level mismatches.</p>
+    </div>
+
+    <div class="callout callout-warning">
+      <div class="callout-title">What this doesn't catch</div>
+      <p>MySQL session variables (<code>SET @var</code>), temporary tables, advisory locks (<code>GET_LOCK</code>), and <code>SET</code> commands from previous requests. For full session cleanup without disconnecting, use <code>RESET CONNECTION</code> on MySQL 8.0+.</p>
+    </div>
+
+    <h2 id="code">Defensive Code Patterns</h2>
+    <p>
+      Regardless of which infrastructure fix you choose, your application code should be resilient. The key principle: <strong>never trust data from inside a transaction closure after the closure returns.</strong> Always verify with a fresh query.
+    </p>
+
+    <h3>Pattern: INSERT Operations</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>ClaimRepository — safe create</span></div>
+      <pre><code><span class="kw">public function</span> <span class="fn">create</span>(<span class="cls">CreateClaimDto</span> <span class="var">$dto</span>): <span class="cls">Claim</span>
+{
+    <span class="cm">// Transaction returns ONLY the ID — an integer, nothing else</span>
+    <span class="var">$claimId</span> = <span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="var">$dto</span>) {
+        <span class="var">$claim</span> = <span class="var">$this</span>->model-><span class="fn">create</span>(<span class="var">$dto</span>-><span class="fn">toClaimArray</span>());
+
+        <span class="kw">if</span> (! <span class="var">$claim</span>->exists) {
+            <span class="kw">throw new</span> \<span class="cls">RuntimeException</span>(<span class="str">'Failed to create claim'</span>);
+        }
+
+        <span class="cm">// ... products, media, timeline inserts ...</span>
+
+        <span class="kw">return</span> <span class="var">$claim</span>->id;
+    });
+
+    <span class="cm">// AFTER transaction commits — verify the row actually exists</span>
+    <span class="var">$claim</span> = <span class="var">$this</span>->model-><span class="fn">with</span>([<span class="str">'user'</span>, <span class="str">'products'</span>, <span class="str">'media'</span>])-><span class="fn">find</span>(<span class="var">$claimId</span>);
+
+    <span class="kw">if</span> (! <span class="var">$claim</span>) {
+        <span class="kw">throw new</span> \<span class="cls">RuntimeException</span>(
+            <span class="str">"Claim #{$claimId} not persisted. Worker: "</span> . <span class="fn">getmypid</span>()
+        );
+    }
+
+    <span class="kw">return</span> <span class="var">$claim</span>;
+}</code></pre>
+    </div>
+
+    <h3>Pattern: UPDATE Operations</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>ClaimRepository — safe update</span></div>
+      <pre><code><span class="kw">public function</span> <span class="fn">submitClaim</span>(<span class="kw">int</span> <span class="var">$id</span>, <span class="cls">UpdateClaimDto</span> <span class="var">$dto</span>): ?<span class="cls">Claim</span>
+{
+    <span class="var">$claim</span> = <span class="var">$this</span>->model-><span class="fn">find</span>(<span class="var">$id</span>);
+
+    <span class="kw">if</span> (! <span class="var">$claim</span>) {
+        <span class="kw">return null</span>;
+    }
+
+    <span class="cm">// Don't return from inside the transaction</span>
+    <span class="cls">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="var">$claim</span>, <span class="var">$dto</span>) {
+        <span class="kw">if</span> (! <span class="var">$claim</span>-><span class="fn">update</span>(<span class="var">$dto</span>-><span class="fn">toClaimArray</span>())) {
+            <span class="kw">throw new</span> \<span class="cls">RuntimeException</span>(<span class="str">"Update failed for claim #{$claim->id}"</span>);
+        }
+
+        <span class="cm">// ... timeline entries ...</span>
+    });
+
+    <span class="cm">// Fresh query AFTER commit — confirms persistence</span>
+    <span class="kw">return</span> <span class="var">$this</span>->model-><span class="fn">with</span>([<span class="str">'user'</span>, <span class="str">'products'</span>, <span class="str">'media'</span>])-><span class="fn">find</span>(<span class="var">$id</span>);
+}</code></pre>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-title">Why this matters</div>
+      <p>The <code>fresh()</code> or <code>load()</code> methods inside a transaction closure read from the same connection — they see uncommitted data. A <code>find()</code> after the transaction closure uses a committed read, confirming the row actually made it to disk.</p>
+    </div>
+
+    <h2 id="comparison">Comparison: Which Strategy to Use</h2>
+    <table class="comparison">
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          <th>Latency Cost</th>
+          <th>Coverage</th>
+          <th>Safety</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DisconnectFromDatabases</strong></td>
+          <td>~1–5ms per request</td>
+          <td>Everything — full reset</td>
+          <td><span class="badge badge-safe">Safest</span></td>
+        </tr>
+        <tr>
+          <td><strong>RequestReceived guard</strong></td>
+          <td>~0.1ms (SELECT 1 + check)</td>
+          <td>Transactions + dead connections</td>
+          <td><span class="badge badge-moderate">Safe</span></td>
+        </tr>
+        <tr>
+          <td><strong>Guard + RESET CONNECTION</strong></td>
+          <td>~0.2ms</td>
+          <td>Transactions + session state + temp tables</td>
+          <td><span class="badge badge-safe">Near-full</span></td>
+        </tr>
+        <tr>
+          <td><strong>Code-level verification only</strong></td>
+          <td>~0ms (extra SELECT)</td>
+          <td>Detects but doesn't prevent</td>
+          <td><span class="badge badge-risky">Detection only</span></td>
+        </tr>
+        <tr>
+          <td><strong>No fix</strong></td>
+          <td>0ms</td>
+          <td>None</td>
+          <td><span class="badge badge-risky">Vulnerable</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      For Kubernetes environments where you need both performance and reliability, the <strong>RequestReceived guard combined with code-level verification</strong> gives you the best balance. You keep persistent connections, eliminate phantom transactions, and have a safety net in application code.
+    </p>
+
+    <h2 id="redis">What About Redis?</h2>
+    <p>
+      Despite its name, <code>DisconnectFromDatabases</code> only targets connections through Laravel's <code>DatabaseManager</code> — that's MySQL, PostgreSQL, SQLite. Redis connections are managed by a separate <code>RedisManager</code> and are <strong>not affected</strong> by this listener.
+    </p>
+    <p>
+      Redis connections in Octane stay persistent across requests. This is generally fine — Redis handles thousands of concurrent connections easily and reconnection overhead is minimal. But in Kubernetes, the same stale-connection risk exists: if a Redis pod restarts, Swoole workers hold dead connections.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>app/Listeners/EnsureCleanRedisState.php</span></div>
+      <pre><code><span class="kw">class</span> <span class="cls">EnsureCleanRedisState</span>
+{
+    <span class="kw">public function</span> <span class="fn">handle</span>(<span class="var">$event</span>): <span class="kw">void</span>
+    {
+        <span class="kw">try</span> {
+            <span class="var">$redis</span> = <span class="var">$event</span>->app-><span class="fn">make</span>(<span class="str">'redis'</span>);
+
+            <span class="kw">foreach</span> (<span class="var">$redis</span>-><span class="fn">connections</span>() <span class="kw">as</span> <span class="var">$connection</span>) {
+                <span class="kw">try</span> {
+                    <span class="var">$connection</span>-><span class="fn">ping</span>();
+                } <span class="kw">catch</span> (\<span class="cls">Throwable</span>) {
+                    <span class="var">$connection</span>-><span class="fn">disconnect</span>();
+                }
+            }
+        } <span class="kw">catch</span> (\<span class="cls">Throwable</span>) {
+            <span class="cm">// No Redis connections yet</span>
+        }
+    }
+}</code></pre>
+    </div>
+
+    <h2 id="final">Final Production Config</h2>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">php</span><span>config/octane.php — production ready</span></div>
+      <pre><code><span class="cls">RequestReceived</span>::<span class="kw">class</span> => [
+    \<span class="cls">App\Listeners\EnsureCleanDatabaseState</span>::<span class="kw">class</span>,
+    \<span class="cls">App\Listeners\EnsureCleanRedisState</span>::<span class="kw">class</span>,
+],
+
+<span class="cls">OperationTerminated</span>::<span class="kw">class</span> => [
+    <span class="cls">FlushOnce</span>::<span class="kw">class</span>,
+    <span class="cls">FlushTemporaryContainerInstances</span>::<span class="kw">class</span>,
+    <span class="cm">// DisconnectFromDatabases intentionally disabled for performance</span>
+    <span class="cm">// CollectGarbage::class,</span>
+],</code></pre>
+    </div>
+
+    <p>
+      This configuration gives you persistent connections for low latency, phantom transaction protection at the start of every request, Redis health checks for Kubernetes resilience, and clear logging when dirty state is detected — giving you visibility into how often this actually happens in your environment.
+    </p>
+
+    <div class="callout callout-info">
+      <div class="callout-title">Monitor before you optimize</div>
+      <p>After deploying the guard, watch your logs for "Phantom transaction detected" entries. If you see them frequently, investigate which endpoints are failing to commit or roll back properly — the guard is a safety net, not a substitute for fixing the root cause in your application code.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <p>
+      The ghost row problem is one of the most frustrating bugs in production Laravel Octane deployments. It passes every test, returns every correct response, and leaves no trace — until a user asks why their data disappeared. Understanding the mechanics of Swoole's persistent connections and MySQL's transaction nesting is the first step. Building the right guards — at the infrastructure level and in your application code — is what keeps your data alive.
+    </p>
+    <p><a href="index.html">&larr; Back to Blog</a></p>
+
+          <p class="post-tags">#laravel #octane #swoole #kubernetes #mysql #transactions #debugging</p>
+        </div>
+      </article>
+      <section class="giscus-section container" aria-label="Comments">
+        <div id="giscus-container"></div>
+      </section>
