@@ -197,14 +197,22 @@
 
     function indexFromHash() {
       const h = window.location.hash.slice(1);
-      if (h === 'section-en') return 1;
-      if (h === 'section-ar') return 0;
+      if (h === 'section-en' || h.indexOf('vocab-en') === 0) return 1;
+      if (h === 'section-ar' || h.indexOf('vocab-ar') === 0) return 0;
       return null;
+    }
+
+    function revealHashTarget() {
+      const id = window.location.hash.slice(1);
+      if (!id || id === 'section-en' || id === 'section-ar') return;
+      const target = document.getElementById(id);
+      if (target) target.scrollIntoView();
     }
 
     const fromHash = indexFromHash();
     if (fromHash !== null) {
       selectTab(fromHash, false);
+      revealHashTarget();
     }
 
     tabs.forEach(function (tab, index) {
@@ -247,7 +255,83 @@
       const idx = indexFromHash();
       if (idx !== null) {
         selectTab(idx, false);
+        revealHashTarget();
       }
+    });
+  }
+
+  /**
+   * Link the first use of each glossary term to its definition.
+   */
+  function initPostVocabLinks() {
+    const vocabs = document.querySelectorAll('.post-lang-panel .vocab');
+    if (!vocabs.length) return;
+
+    function escapeRegExp(value) {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    Array.prototype.forEach.call(vocabs, function (vocab) {
+      const panel = vocab.closest('.post-lang-panel');
+      if (!panel) return;
+
+      const terms = [];
+      Array.prototype.forEach.call(vocab.querySelectorAll('.vocab-list > div[id]'), function (entry) {
+        const label = entry.querySelector('dt');
+        if (!label) return;
+
+        const names = [label.textContent.trim()];
+        (entry.getAttribute('data-aliases') || '').split(',').forEach(function (alias) {
+          alias = alias.trim();
+          if (alias) names.push(alias);
+        });
+        names.slice().forEach(function (name) {
+          if (!/s$/i.test(name) && !/y$/i.test(name)) names.push(name + 's');
+        });
+
+        names.forEach(function (name) {
+          if (name) terms.push({ id: entry.id, name: name });
+        });
+      });
+
+      terms.sort(function (a, b) {
+        return b.name.length - a.name.length;
+      });
+
+      const linked = {};
+      terms.forEach(function (term) {
+        if (linked[term.id]) return;
+
+        const pattern = new RegExp('(^|[^A-Za-z0-9])(' + escapeRegExp(term.name) + ')(?![A-Za-z0-9])', 'i');
+        const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (node) {
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest('.vocab, a, code, script, style, svg, .post-tags')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return pattern.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          }
+        });
+
+        const node = walker.nextNode();
+        if (!node) return;
+
+        const match = pattern.exec(node.nodeValue);
+        if (!match) return;
+
+        const start = match.index + match[1].length;
+        const matched = node.nodeValue.substr(start, match[2].length);
+        const rest = node.splitText(start);
+        rest.splitText(matched.length);
+
+        const link = document.createElement('a');
+        link.className = 'vocab-term';
+        link.href = '#' + term.id;
+        link.textContent = matched;
+        rest.parentNode.replaceChild(link, rest);
+        linked[term.id] = true;
+      });
     });
   }
 
@@ -596,6 +680,7 @@
     initThemeToggle();
     initLangSwitch();
     initPostLangTabs();
+    initPostVocabLinks();
     initBlogViewsIncrement();
     initVisitorCounter();
     initBlogViewsDisplay();

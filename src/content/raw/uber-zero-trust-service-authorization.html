@@ -1,0 +1,1213 @@
+<article class="container" style="padding-top: 3rem;">
+        <header class="post-header">
+          <h1 class="post-title" lang="ar" dir="rtl">إزاي أوبر بتاخد أكتر من 3.5 مليون قرار صلاحية في الثانية… من غير ما البرودكشن يقع؟</h1>
+          <p class="post-bilingual-subtitle" lang="en">How Uber makes more than 3.5 million authorization decisions a second without taking production down</p>
+          <p class="post-meta">December 19, 2026 · العربية &amp; English</p>
+          <div class="post-share">
+            <span class="post-share-label">Share</span>
+            <a href="#" class="post-share-btn post-share-twitter" aria-label="Share on X (Twitter)" title="Share on X">𝕏</a>
+            <a href="#" class="post-share-btn post-share-linkedin" aria-label="Share on LinkedIn" title="Share on LinkedIn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <button type="button" class="post-share-btn post-share-copy" aria-label="Copy link" title="Copy link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="post-content">
+          <figure class="post-figure post-figure--lead">
+            <img src="../assets/blog/uber-zero-trust-authz-cover.png" alt="Request path: mTLS identity, then Envoy RBAC, then allow or deny. مسار الطلب: هوية mTLS، بعدين Envoy RBAC، بعدين سماح أو رفض" class="post-image post-image--infographic" width="1200" height="675" loading="eager" decoding="async">
+            <figcaption class="post-figure-caption">
+              <span dir="rtl" lang="ar">كل اتصال بيتراجع: الهوية اتأكدت؟ طب هل الخدمة دي مسموح لها تكلم الخدمة دي؟ يا يعدّي، يا يتقطع على طول.</span>
+              <span lang="en">Every connection is checked: is the identity real, and is this caller allowed to talk to that service? The call either passes or gets dropped on the spot.</span>
+            </figcaption>
+          </figure>
+
+          <div class="post-lang-tabs" data-post-lang-tabs>
+            <div class="post-lang-tablist" role="tablist" aria-label="Article language">
+              <button type="button" class="post-lang-tab" role="tab" id="tab-post-ar" aria-selected="true" aria-controls="section-ar" tabindex="0">العربية</button>
+              <button type="button" class="post-lang-tab" role="tab" id="tab-post-en" aria-selected="false" aria-controls="section-en" tabindex="-1">English</button>
+            </div>
+            <div class="post-lang-panels">
+
+              <div id="section-ar" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-ar" lang="ar" dir="rtl">
+          <p class="authz-source">
+            المقال ده قراءة لمقال أوبر
+            <a href="https://www.uber.com/us/en/blog/service-to-service-authorization/" rel="noopener noreferrer">Scaling Service-to-Service Authorization at Uber</a>
+            اللي نزل 18 ديسمبر 2026. الأرقام والخطوات من عندهم. الرسومات هنا معمولة عشان توضّح الفكرة.
+          </p>
+
+          <section class="vocab" id="vocab-ar" aria-labelledby="vocab-ar-title">
+            <h2 id="vocab-ar-title">قاموس المصطلحات</h2>
+            <p class="vocab-intro">الكلمات الإنجليزية اللي في المقال، ومعناها بجملة قصيرة. المصطلح المتسطّر تحتيه منقّط بيوديك هنا.</p>
+            <dl class="vocab-list">
+              <div id="vocab-ar-zero-trust"><dt>Zero Trust</dt><dd>مبدأ أمني: متثقش في أي اتصال لمجرد إنه جاي من جوه الشبكة. كل طلب يتراجع من الأول.</dd></div>
+              <div id="vocab-ar-authentication"><dt>Authentication</dt><dd>المصادقة: التأكد إن الطرف اللي بيتكلم هو فعلًا الخدمة دي، مش حد منتحل شخصيتها. بيتكتب أحيانًا AuthN.</dd></div>
+              <div id="vocab-ar-authorization"><dt>Authorization</dt><dd>التفويض أو الصلاحية: بعد ما الهوية تتأكد، هل الخدمة دي مسموح لها توصل للخدمة أو البيانات دي؟ بيتكتب أحيانًا AuthZ.</dd></div>
+              <div id="vocab-ar-mtls"><dt>mTLS</dt><dd>اختصار mutual TLS. اتصال مشفّر، وكل طرف بيقدّم شهادة تثبت هويته. مش بس السيرفر، العميل كمان.</dd></div>
+              <div id="vocab-ar-tls"><dt>TLS</dt><dd>البروتوكول اللي بيشفّر الاتصال على الشبكة، زي اللي بيحصل لما تشوف القفل جنب عنوان الموقع.</dd></div>
+              <div id="vocab-ar-service-mesh"><dt>Service Mesh</dt><dd>طبقة شبكة بين الخدمات. بتدير الاتصال، والهوية، والسياسات، من غير ما كل خدمة تبرمج ده لوحدها.</dd></div>
+              <div id="vocab-ar-spiffe"><dt>SPIFFE</dt><dd>معيار لهوية الشغل على السيرفرات. بيدي كل خدمة اسم ثابت زي <code>spiffe://…</code> بدل ما تعتمد على IP.</dd></div>
+              <div id="vocab-ar-workload"><dt>workload</dt><dd>نسخة شغالة من خدمة أو برنامج على السيرفر. الهوية هنا بتاعة الشغل ده، مش بتاعة مستخدم بشري.</dd></div>
+              <div id="vocab-ar-caller"><dt>caller</dt><dd>الطرف اللي بيبدأ الطلب. الخدمة أو النظام اللي بيكلم خدمة تانية.</dd></div>
+              <div id="vocab-ar-certificate"><dt>certificate</dt><dd>شهادة رقمية بتثبت الهوية. في mTLS الشهادة دي هي اللي بيتقري منها اسم الخدمة.</dd></div>
+              <div id="vocab-ar-charter"><dt>Charter</dt><dd>منصة أوبر الداخلية لكتابة سياسات الصلاحيات، بلغة صاحب الخدمة، من غير إعدادات Envoy.</dd></div>
+              <div id="vocab-ar-envoy"><dt>Envoy</dt><dd>بروكسي شبكة بيقف قدام الخدمة. بيستقبل الاتصال، يقرا الهوية، ويطبّق سياسة السماح أو المنع.</dd></div>
+              <div id="vocab-ar-envoy-manager"><dt>Envoy Manager</dt><dd>المكوّن اللي بياخد سياسة Charter، ويشوف الخدمات والـ ports على الجهاز، ويحوّلها لإعداد Envoy.</dd></div>
+              <div id="vocab-ar-rbac"><dt>RBAC</dt><dd>اختصار Role-Based Access Control. هنا معناها قواعد بتحدد مين مسموح له يوصل، حسب هوية المتصل.</dd></div>
+              <div id="vocab-ar-proxy"><dt>proxy</dt><dd>وسيط بيستقبل الطلب قبل ما يوصل للخدمة. Envoy هنا هو البروكسي اللي على باب الجهاز.</dd></div>
+              <div id="vocab-ar-yaml"><dt>YAML</dt><dd>صيغة ملفات إعداد. أوبر خلت صاحب الخدمة يكتب السياسة من غير ما يدخل في YAML بتاع Envoy.</dd></div>
+              <div id="vocab-ar-port"><dt>port</dt><dd>رقم الباب اللي الخدمة بتسمع عليه جوه السيرفر. نفس الجهاز ممكن يشغّل أكتر من خدمة على ports مختلفة.</dd></div>
+              <div id="vocab-ar-fleet"><dt>fleet</dt><dd>الأسطول: كل السيرفرات والأجهزة اللي الخدمات شغالة عليها في مناطق أوبر.</dd></div>
+              <div id="vocab-ar-shadow-mode"><dt>Shadow Mode</dt><dd>وضع المراقبة. الفلتر يشوف المخالفة ويسجلها، من غير ما يمنع الطلب.</dd></div>
+              <div id="vocab-ar-shadow-denial"><dt>shadow denial</dt><dd>رفض وهمي: الطلب كان هيتمنع لو السياسة شغالة، بس في وضع المراقبة لسه بيعدّي.</dd></div>
+              <div id="vocab-ar-metrics"><dt>metrics</dt><dd>مقاييس مجمّعة، زي عدد مرات إن خدمة كلمت خدمة. أخف من تسجيل كل اتصال لوحده.</dd></div>
+              <div id="vocab-ar-m3"><dt>M3</dt><dd>منصة المقاييس اللي أوبر استخدمتها عشان تجمع علاقات المتصلين على مستوى الأسطول.</dd></div>
+              <div id="vocab-ar-logs" data-aliases="log"><dt>logs</dt><dd>سجلات. لو كل اتصال اتكتب سطر، الحجم بيكبر بسرعة ومش بيستحمل التحليل على الأسطول كله.</dd></div>
+              <div id="vocab-ar-baseline"><dt>baseline</dt><dd>السياسة الأساسية الأولى. بتتولد من الترافيك الحقيقي، وبعدين الفرق تضيّقها أو تعدّلها.</dd></div>
+              <div id="vocab-ar-api"><dt>API</dt><dd>واجهة الاستدعاء. خدمة واحدة ممكن يكون ليها عشرات أو آلاف الـ APIs.</dd></div>
+              <div id="vocab-ar-fan-out"><dt>fan-out</dt><dd>طرف واحد بيكلم خدمات كتير. زي نظام مراقبة بيلف على الأسطول.</dd></div>
+              <div id="vocab-ar-fan-in"><dt>fan-in</dt><dd>خدمات كتير بتكلم طرف واحد. زي خدمة config أو تخزين الكل محتاجها.</dd></div>
+              <div id="vocab-ar-canary"><dt>Canary</dt><dd>منطقة تجريبية. التغيير ينزل هناك الأول، ولو الدنيا تمام يكمل على باقي المناطق.</dd></div>
+              <div id="vocab-ar-rollback"><dt>rollback</dt><dd>الرجوع للنسخة اللي قبل التغيير، لما يظهر رفض أو عطل مش متوقع.</dd></div>
+              <div id="vocab-ar-bake-time"><dt>bake time</dt><dd>وقت انتظار بعد ما التغيير ينزل، عشان تشوف أثره قبل ما توسّعه.</dd></div>
+              <div id="vocab-ar-blast-radius"><dt>blast radius</dt><dd>دائرة الضرر. قد إيه من السيستم ممكن يتأثر لو التغيير طلع غلط.</dd></div>
+              <div id="vocab-ar-cicd"><dt>CI/CD</dt><dd>طريقة نشر الكود: تبني، تختبر، تنشر براحة، وتراقب. أوبر عاملت تغيير السياسة بنفس الحذر.</dd></div>
+              <div id="vocab-ar-deploy"><dt>deploy</dt><dd>إنك تنزّل تغيير على البرودكشن. هنا تغيير السياسة اتعامل زي deploy لكود.</dd></div>
+              <div id="vocab-ar-latency"><dt>latency</dt><dd>زمن الاستجابة. لو الاتصالات اتقطعت مرة واحدة، الطلب بياخد وقت أطول لحد ما يرجع.</dd></div>
+              <div id="vocab-ar-connection-churn"><dt>connection churn</dt><dd>تقطيع وإعادة فتح الاتصالات بسرعة. تحديث السياسة كان بيعمل كده للاتصالات الطويلة.</dd></div>
+              <div id="vocab-ar-stateful" data-aliases="stateful"><dt>state</dt><dd>الحالة اللي النظام ماسكها. نظام stateful ماسك حالة أو اتصال طويل، فقطع الاتصال عليه بيوجع أكتر من طلب قصير عادي.</dd></div>
+              <div id="vocab-ar-least-privilege"><dt>Least Privilege</dt><dd>أقل صلاحيات. الخدمة تاخد بس اللي محتاجاه عشان تشتغل، مش دخول واسع احتياطي.</dd></div>
+              <div id="vocab-ar-wildcard"><dt>wildcard</dt><dd>رمز زي <code>*</code> بيفتح مجموعة كاملة. هنا خطر لأنه ممكن يدي صلاحية لنوع خدمات كله.</dd></div>
+              <div id="vocab-ar-linter"><dt>linter</dt><dd>أداة بتقرا الكود وتنبه. هنا بتقول للمطور إن مسار استدعاء جديد ممكن يحتاج تحديث سياسة الصلاحيات.</dd></div>
+              <div id="vocab-ar-delegation"><dt>verifiable delegation</dt><dd>تفويض يتقدر يتراجع: الوكيل بيتصرف باسم مين، وبأي سلطة، مش مجرد إنه معاه هوية.</dd></div>
+              <div id="vocab-ar-microservices"><dt>microservices</dt><dd>خدمات صغيرة كتير، كل واحدة ليها شغلها. الشركة الكبيرة بتبقى آلاف الخدمات بتكلم بعض.</dd></div>
+              <div id="vocab-ar-service-to-service"><dt>service-to-service</dt><dd>اتصال خدمة بخدمة، مش مستخدم بيفتح صفحة. الصلاحية هنا بين الأنظمة جوه الشركة.</dd></div>
+              <div id="vocab-ar-production"><dt>production</dt><dd>البرودكشن: البيئة الحية اللي الناس بتستخدمها. أي غلط هنا بيبان على الطلبات الحقيقية.</dd></div>
+              <div id="vocab-ar-authn"><dt>AuthN</dt><dd>اختصار Authentication. سؤال الهوية: مين اللي بيتكلم؟</dd></div>
+              <div id="vocab-ar-authz"><dt>AuthZ</dt><dd>اختصار Authorization. سؤال الصلاحية: ينفع يعدّي ولا لأ؟</dd></div>
+              <div id="vocab-ar-control-plane"><dt>control plane</dt><dd>طبقة التحكم. هنا بيتكتب القرار ويتوزع: السياسة تطلع من Charter وتوصل للأجهزة.</dd></div>
+              <div id="vocab-ar-data-plane"><dt>data plane</dt><dd>طبقة البيانات. هنا الطلب الحقيقي بيعدّي، وEnvoy بياخد قرار السماح أو المنع على الاتصال.</dd></div>
+              <div id="vocab-ar-telemetry"><dt>telemetry</dt><dd>بيانات التشغيل اللي السيستم بيطلّعها عن نفسه: مقاييس ولوجات، عشان تفهم مين بيكلم مين.</dd></div>
+              <div id="vocab-ar-granularity"><dt>granularity</dt><dd>درجة الدقة. سياسة للخدمة كلها أسهل في الإدارة من سياسة لكل API لوحده.</dd></div>
+              <div id="vocab-ar-config"><dt>config</dt><dd>إعدادات التشغيل. تغيير السياسة هنا بيتوزع كـ config، مش ككود جديد لكل خدمة.</dd></div>
+              <div id="vocab-ar-validation"><dt>validation</dt><dd>التحقق. خدمة مشتركة بتتأكد إن الطلب أو البيانات سليمة قبل ما الشغل يكمّل.</dd></div>
+              <div id="vocab-ar-health-check"><dt>health check</dt><dd>فحص صحة. النظام بيسأل الخدمة أو العقدة: إنتِ شغالة ولا لأ؟</dd></div>
+              <div id="vocab-ar-cluster" data-aliases="clusters"><dt>cluster</dt><dd>مجموعة أجهزة بتشتغل مع بعض كأنها نظام واحد، زي cluster بتاع Cassandra.</dd></div>
+              <div id="vocab-ar-zone" data-aliases="zones"><dt>zone</dt><dd>منطقة نشر. السياسة تنزل منطقة، تستنى، وبعدين تكمل على المنطقة اللي بعدها.</dd></div>
+              <div id="vocab-ar-simulation"><dt>simulation</dt><dd>تجربة على الترافيك القديم من غير ما المنع يتطبق فعلًا. بتشوف مين كان هيتقطع.</dd></div>
+              <div id="vocab-ar-header"><dt>header</dt><dd>بيانات زيادة جوه الطلب. هنا الهوية بتتاخد من الشهادة، مش من هيدر ممكن حد يزوّره.</dd></div>
+              <div id="vocab-ar-code-review"><dt>code review</dt><dd>مراجعة الكود قبل ما ينزل. الـ linter بينبه وقتها لو ظهر مسار استدعاء جديد.</dd></div>
+              <div id="vocab-ar-agent" data-aliases="agents"><dt>agent</dt><dd>برنامج بيتصرف بدل حد أو بدل نظام. التفويض هنا لازم يقول الوكيل ده شغال باسم مين.</dd></div>
+              <div id="vocab-ar-environment"><dt>environment</dt><dd>البيئة، زي production أو staging. السياسة الافتراضية هنا على الخدمة والبيئة مع بعض.</dd></div>
+              <div id="vocab-ar-host" data-aliases="hosts"><dt>host</dt><dd>الجهاز أو السيرفر اللي الخدمات شغالة عليه. Envoy قاعد على باب الجهاز ده.</dd></div>
+              <div id="vocab-ar-enforcement"><dt>enforcement</dt><dd>تشغيل المنع فعلًا. قبلها السيستم يراقب، وبعد الجاهزية يبدأ يرفض الطلبات الممنوعة.</dd></div>
+              <div id="vocab-ar-job" data-aliases="jobs"><dt>job</dt><dd>شغل مجدول، زي مهمة بتشتغل بالليل أو آخر الشهر. المسارات دي ممكن ما تظهرش في مراقبة قصيرة.</dd></div>
+              <div id="vocab-ar-filter"><dt>filter</dt><dd>فلتر جوه Envoy. فلتر الـ RBAC هو اللي بيقارن هوية المتصل بسياسة الخدمة.</dd></div>
+              <div id="vocab-ar-ip"><dt>IP</dt><dd>عنوان الجهاز على الشبكة. بيتغيّر، وعشان كده الهوية هنا جاية من SPIFFE مش من الـ IP.</dd></div>
+              <div id="vocab-ar-policy" data-aliases="policies"><dt>policy</dt><dd>السياسة: القاعدة اللي بتقول مين مسموح له يكلم الخدمة دي.</dd></div>
+              <div id="vocab-ar-mutual-tls"><dt>mutual TLS</dt><dd>الاسم الكامل لـ mTLS: الطرفين يثبتوا هويتهم، مش السيرفر لوحده.</dd></div>
+            </dl>
+          </section>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-scale-title">
+            <p class="authz-viz-kicker">Production scale</p>
+            <h2 class="authz-viz-title" id="authz-scale-title">الأرقام على البرودكشن</h2>
+            <div class="authz-stats">
+              <div class="authz-stat">
+                <span class="authz-stat-value">3.5M+</span>
+                <span class="authz-stat-label">قرار صلاحية في الثانية</span>
+              </div>
+              <div class="authz-stat">
+                <span class="authz-stat-value">255K+</span>
+                <span class="authz-stat-label">caller السياسات متطبقة عليهم</span>
+              </div>
+              <div class="authz-stat">
+                <span class="authz-stat-value">4 سنين</span>
+                <span class="authz-stat-label">وهما بيبنوا المنصة ويوسّعوا الاستخدام</span>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            كتابة قاعدة زي «اسمح للخدمة أ تكلم الخدمة ب» سهلة. الصعب يبدأ لما تحاول تطبّق الكلام ده على شركة قد أوبر: آلاف الـ microservices، وبقالهم أكتر من عشر سنين بيكلموا بعض، والسيستم بيتغيّر كل يوم.
+          </p>
+          <p>
+            لو نسيت مسار واحد وإنت بتقفل الصلاحيات، مش هتبقى عندك ثغرة وبس. ممكن جزء من البرودكشن يقع، وملايين الناس ما يعرفوش يطلبوا رحلة أو توصيل. أوبر نفسها قالت إن تقييم السياسة كان الجزء السهل. الأصعب: تعرف السياسة دي المفروض يكون فيها إيه أصلاً.
+          </p>
+          <p>
+            اللي جاي هو إزاي حوّلوا Service-to-Service Authorization جوه Zero Trust من وجع دماغ أمني، لحاجة شغالة على البرودكشن: أكتر من 3.5 مليون قرار في الثانية، وسياسات على أكتر من 255 ألف متصل.
+          </p>
+
+          <h2>١. محدش كان عارف مين بيكلم مين</h2>
+          <p>
+            أوبر كانت خلّصت حتة الـ Authentication. يعني الخدمة اللي جاية ليها هوية واضحة، والاتصال ماشي على mTLS جوه الـ Service Mesh. بعد كده ظهر السؤال الأتقل: طب الخدمة دي مسموح لها توصل للبيانات دي ولا لأ؟ ده الـ Authorization.
+          </p>
+          <p>
+            الـ Authentication بيقولك مين اللي بيتكلم. الـ Authorization بيقولك هل من حقه يدخل. في Zero Trust، إن الهوية سليمة مش معناه إن الباب يتفتح.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-split-title">
+            <p class="authz-viz-kicker">AuthN → AuthZ</p>
+            <h2 class="authz-viz-title" id="authz-split-title">نفس الاتصال، سؤالين مختلفين</h2>
+            <div class="authz-split">
+              <div class="authz-card authz-card--ok">
+                <h3>Authentication · مين إنت؟</h3>
+                <p>هوية الـ workload متأكدين منها، وmTLS بين الطرفين، والـ SPIFFE بيتقري من الاتصال نفسه.</p>
+              </div>
+              <div class="authz-arrow" aria-hidden="true">←</div>
+              <div class="authz-card authz-card--next">
+                <h3>Authorization · ينفع تعدّي؟</h3>
+                <p>سياسة الخدمة اللي عليها الطلب هي اللي تقرر. الهوية لوحدها مش كفاية.</p>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            إنك تطلب من كل فريق يكتب قايمة المتصلين بإيده مكانش ينفع. السيستم اتبنى على مدار سنين، فظهرت مسارات قديمة، ومسارات تانية بتشتغل في أوقات معينة بس: job بالليل، تسوية الدفع آخر الشهر، تقرير الربع، أو حد من التشغيل عمل حاجة بإيده. لو نسيت مسار واحد يوم ما تشغّل المنع، حتة من البرودكشن بتقع في ساعتها.
+          </p>
+
+          <h2>٢. السياسة تتكتب بلغة الناس، والتنفيذ عند الشبكة</h2>
+          <p>
+            أوبر فصلت كتابة السياسة عن تنفيذها على الشبكة. صاحب الخدمة مش محتاج يفهم Envoy عشان يقول مين مسموح له يكلمه. السلسلة ماشية كده:
+          </p>
+          <ul>
+            <li><strong>Charter:</strong> المنصة الداخلية اللي صاحب الخدمة بيحدد فيها مين يقدر يتصل بخدمته، من غير ما يدخل في إعدادات الشبكة.</li>
+            <li><strong>توزيع الإعدادات:</strong> السياسة بتطلع من Charter وتوصل لـ Envoy Manager على كل جهاز في الأسطول.</li>
+            <li><strong>Envoy Manager:</strong> بياخد السياسة، ويشوف الخدمات اللي شغالة على الجهاز ده وأنهي ports، ويترجم ده لإعداد RBAC.</li>
+            <li><strong>Envoy:</strong> قاعد على باب الجهاز. أول ما الاتصال يعدّي mTLS، بيقرا هوية المتصل، ويطبّق السياسة: يا يعدّي الطلب، يا يرفضه في لحظتها.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-arch-title">
+            <p class="authz-viz-kicker">Control plane → data plane</p>
+            <h2 class="authz-viz-title" id="authz-arch-title">من كلام صاحب الخدمة لقرار الشبكة</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>Charter: صاحب الخدمة بيكتب مين مسموح له</strong>
+                  <p>السؤال واضح: مين ينفع يستدعي الخدمة دي؟ من غير YAML بتاع الـ proxy.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>التوزيع: السياسة توصل لكل الأجهزة</strong>
+                  <p>نفس القناة اللي بيتوزع عليها تغييرات البرودكشن. كل منطقة وكل جهاز بياخد نسخته.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>Envoy Manager: يترجم حسب الجهاز</strong>
+                  <p>السياسة لوحدها مش كفاية. لازم تتعرف على الخدمات اللي على السيرفر ده والـ ports بتاعتها.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>Envoy: القرار مع كل اتصال</strong>
+                  <p>فلتر الـ RBAC بيقارن هوية المتصل بسياسة الخدمة المطلوبة. القرار محلي، ومفيش رحلة لخدمة مركزية وإنت مستني الرد.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="img" aria-label="مسار الطلب: المتصل يثبت هويته بـ mTLS، Envoy يقرا الهوية، يطبّق RBAC، بعدين يسمح أو يرفض">
+            <p class="authz-viz-kicker">Per-connection decision</p>
+            <h2 class="authz-viz-title">طلب واحد بيحصل فيه إيه؟</h2>
+            <div class="authz-svg-wrap">
+            <svg class="authz-svg" viewBox="0 0 840 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect class="box" x="8" y="48" width="140" height="72" rx="10"/>
+              <text x="78" y="80" text-anchor="middle" font-size="14" font-weight="700">Caller</text>
+              <text class="muted" x="78" y="100" text-anchor="middle" font-size="11">SPIFFE identity</text>
+              <path d="M148 84 H188" stroke="currentColor" stroke-width="1.6"/>
+              <polygon points="188,78 200,84 188,90" fill="currentColor"/>
+              <rect class="box-accent" x="204" y="48" width="150" height="72" rx="10"/>
+              <text x="279" y="80" text-anchor="middle" font-size="14" font-weight="700">mTLS</text>
+              <text class="muted" x="279" y="100" text-anchor="middle" font-size="11">service mesh</text>
+              <path d="M354 84 H394" stroke="currentColor" stroke-width="1.6"/>
+              <polygon points="394,78 406,84 394,90" fill="currentColor"/>
+              <rect class="box-accent" x="410" y="36" width="170" height="96" rx="10"/>
+              <text x="495" y="74" text-anchor="middle" font-size="14" font-weight="700">Envoy RBAC</text>
+              <text class="muted" x="495" y="96" text-anchor="middle" font-size="11">policy of destination</text>
+              <path d="M580 64 H628" stroke="#3fb950" stroke-width="1.8"/>
+              <polygon points="628,58 642,64 628,70" fill="#3fb950"/>
+              <path d="M580 104 H628" stroke="#f85149" stroke-width="1.8"/>
+              <polygon points="628,98 642,104 628,110" fill="#f85149"/>
+              <rect class="box-ok" x="646" y="28" width="180" height="52" rx="10"/>
+              <text x="736" y="60" text-anchor="middle" font-size="14" font-weight="700">ALLOW → service</text>
+              <rect class="box-deny" x="646" y="92" width="180" height="52" rx="10"/>
+              <text x="736" y="124" text-anchor="middle" font-size="14" font-weight="700">DENY · drop</text>
+            </svg>
+            </div>
+            <div class="authz-path" style="margin-top: 0.9rem;">
+              <div class="authz-path-node">اتصال داخل<span>بعد ما mTLS ينجح</span></div>
+              <div class="authz-path-node">هوية متأكدين منها<span>من الشهادة، مش من الهيدر</span></div>
+              <div class="authz-path-node authz-path-node--gate">سياسة الخدمة<span>RBAC على الجهاز</span></div>
+              <div class="authz-path-node">المتصل في القايمة؟<span>مقارنة مباشرة</span></div>
+              <div class="authz-path-node">القرار في لحظتها<span>يعدّي أو يتقطع</span></div>
+            </div>
+            <div class="authz-outcomes">
+              <div class="authz-outcome authz-outcome--allow">اتسمح: الطلب يوصل للخدمة، والفحص زاد طبقة حماية من غير ما يغيّر شكل الرد.</div>
+              <div class="authz-outcome authz-outcome--deny">اترفض: الاتصال يتقطع. في وضع المراقبة بيتسجل shadow denial، والطلب لسه بيعدّي.</div>
+            </div>
+          </div>
+
+          <h2>٣. راقبوا البرودكشن بدل ما يسألوا الناس</h2>
+          <p>
+            بدل ما يلفوا على المطورين ويسألوهم مين بيكلم خدماتكم، أوبر بصّت على الترافيك نفسه. ومن الأنماط دي طلّعوا سياسات أساسية، الـ baseline.
+          </p>
+          <ol>
+            <li><strong>Shadow Mode:</strong> شغّلوا فلتر الـ RBAC على كل الخدمات. السيستم يشوف المخالفات ويسجلها، ومن غير ما يمنع أي طلب.</li>
+            <li><strong>المقاييس بدل اللوجات:</strong> لو كل اتصال اتكتب log، بنية التسجيل مش هتستحمل التحليل على مستوى الأسطول. فاعتمدوا أكتر على M3، منصة المقاييس عندهم، وجمعوا علاقات المتصلين بهدوء وحجم داتا أقل بكتير.</li>
+            <li><strong>المراقبة قعدت شهور:</strong> الرحلات والتوصيل شغالين طول اليوم. الدفع الشهري وتقارير الربع والـ jobs ليهم مواعيد تانية. عشان كده استنوا كذا شهر قبل ما يطلّعوا السياسات.</li>
+            <li><strong>الدقة على قد ما تتدار:</strong> عندهم أكتر من 100 ألف API. لو كل API ليه سياسة لوحده، الفرق هتغرق في الإدارة. فالوضع الافتراضي بقى الخدمة والبيئة. الدقة الزيادة بتتحط على الحاجات الحساسة، لما التكلفة تستاهل.</li>
+          </ol>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-discover-title">
+            <p class="authz-viz-kicker">Policy bootstrap</p>
+            <h2 class="authz-viz-title" id="authz-discover-title">السياسة بتطلع من الترافيك إزاي؟</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>Shadow RBAC على كل الـ workloads</strong>
+                  <p>السيستم يشوف المخالفة قبل ما يبقى من حقه يمنع. البرودكشن يفضل شغال وإنت بتكتشف.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>M3 يجمع مين كلّم مين</strong>
+                  <p>المقاييس المجمّعة كفاية عشان تولّد السياسة، وبتستحمل حجم الأسطول أحسن من log لكل اتصال.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>استنى لحد ما المسارات النادرة تظهر</strong>
+                  <p>مراقبة أسبوع هتشوف الشغل اليومي، وهتفوّت التسويات والتقارير والشغل اللي بيتعمل بالإيد.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>طلّع baseline، واستنى الرفض الوهمي يقرّب من الصفر</strong>
+                  <p>كل ما التغطية تكبر والسياسات تتظبط، الـ shadow denials بتنزل لحد ما تهدى.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-telemetry-title">
+            <p class="authz-viz-kicker">Telemetry choice</p>
+            <h2 class="authz-viz-title" id="authz-telemetry-title">ليه المقاييس، مش log لكل اتصال؟</h2>
+            <div class="authz-bars">
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>Logs لكل اتصال</strong>
+                  <span>الحجم أكبر من اللي بنية التسجيل تستحمله لو التحليل على الأسطول كله</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--hot"></div></div>
+              </div>
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>مقاييس M3 المجمّعة</strong>
+                  <span>علاقات المتصلين اللي محتاجها عشان تولّد السياسة، بداتا أقل بكتير</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--cool"></div></div>
+              </div>
+            </div>
+            <p class="authz-note">الرسم بيوضح الاتجاه اللي أوبر قالته: اللوجات الخام تقّلت على البنية، والمقاييس بقت الأساس. أطوال الأعمدة للتوضيح، مش قياس بالحرف.</p>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-window-title">
+            <p class="authz-viz-kicker">Observation window</p>
+            <h2 class="authz-viz-title" id="authz-window-title">المراقبة لازم تغطي مواعيد الشغل</h2>
+            <div class="authz-timeline">
+              <div class="authz-tick">
+                <b>يوم / أسبوع</b>
+                <span>رحلات وتوصيل والمسارات اللي بتبان كل يوم</span>
+              </div>
+              <div class="authz-tick">
+                <b>شهر</b>
+                <span>الدفع والـ jobs اللي ليها ميعاد</span>
+              </div>
+              <div class="authz-tick">
+                <b>ربع سنة</b>
+                <span>تقارير وقفل حسابات ومسارات قليلة الظهور</span>
+              </div>
+              <div class="authz-tick authz-tick--focus">
+                <b>كذا شهر</b>
+                <span>المدة اللي أوبر استنتها قبل ما تولّد السياسات</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-granularity-title">
+            <p class="authz-viz-kicker">Policy granularity</p>
+            <h2 class="authz-viz-title" id="authz-granularity-title">قد إيه الدقة هتكلّفك في الإدارة؟</h2>
+            <div class="authz-bars">
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>سياسة لكل API · أكتر من 100 ألف واجهة</strong>
+                  <span>حمل إدارة تقيل على كل الفرق</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--wide"></div></div>
+              </div>
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>الخدمة + البيئة كحد افتراضي</strong>
+                  <span>baseline تقدر تولّده وتتابعه، والتشديد الزيادة للحاجات الحساسة</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--narrow"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <h3>في علاقات صاحب الخدمة الواحدة مش شايفها</h3>
+          <p>
+            لما تبص على الأسطول كله، بتظهر علاقات صعب تشوفها وإنت واقف جوه خدمة واحدة. في أنظمة بنية تحتية بتضرب على خدمات كتير عشان تجمع معلومات أو تشتغل كـ proxy مشترك. ده الـ fan-out. وفي خدمات العكس: الكل بيكلمها لأنها بتدي config أو validation أو حاجة مشتركة. ده الـ fan-in. والعلاقة دي ممكن تكون شغالة طول الوقت، أو مرة في الشهر، أو لما حد يطلبها.
+          </p>
+          <p>
+            أوبر قعدت مع أكتر من 15 فريق منصة، تخزين وبناء وحاجات تانية، وكتبوا الأنماط دي بشكل صريح. فحاجات زي نسخ MySQL بين العقد، أو health checks على clusters بتاعة Cassandra، دخلت السياسة مرة واحدة. محدش قعد يكتشفها من الأول لكل نسخة.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-patterns-title">
+            <p class="authz-viz-kicker">Fleet patterns</p>
+            <h2 class="authz-viz-title" id="authz-patterns-title">شكلين لازم السياسة تشوفهم</h2>
+            <div class="authz-patterns">
+              <div class="authz-pattern">
+                <h3>Fan-out · منصة واحدة بتكلم الكل</h3>
+                <p>مراقبة أو proxy بيستدعي خدمات كتير. السياسة محتاجة المتصل ده مرة واحدة، مش قايمة يدوي لكل وجهة.</p>
+                <div class="authz-fan">
+                  <div class="authz-fan-node authz-fan-node--hub">platform caller</div>
+                  <div class="authz-fan-row">
+                    <span class="authz-fan-node">svc A</span>
+                    <span class="authz-fan-node">svc B</span>
+                    <span class="authz-fan-node">svc C</span>
+                    <span class="authz-fan-node">svc D</span>
+                  </div>
+                </div>
+              </div>
+              <div class="authz-pattern">
+                <h3>Fan-in · الكل جاي على خدمة مشتركة</h3>
+                <p>config أو validation أو تخزين، والكل محتاجها. لو نسيت النمط ده، تشغيل المنع هيقطع بنية تحتية كاملة.</p>
+                <div class="authz-fan">
+                  <div class="authz-fan-row">
+                    <span class="authz-fan-node">svc A</span>
+                    <span class="authz-fan-node">svc B</span>
+                    <span class="authz-fan-node">svc C</span>
+                    <span class="authz-fan-node">svc D</span>
+                  </div>
+                  <div class="authz-fan-node authz-fan-node--hub">shared service</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            على الحجم ده، مش هينفع تستنى آلاف الفرق تعيد بناء علاقات سنين بإيدها. المنصة هي اللي تحوّل سلوك البرودكشن لسياسة أقل صلاحيات، ونفس الشكل يتكرر على الأسطول كله.
+          </p>
+
+          <h2>٤. المنع اشتغل إزاي من غير ما البرودكشن يقع؟</h2>
+          <p>
+            إنك تولّد السياسة نص الحكاية. حتى لو السياسة صح على الورق، نشرها على سيستم بيتغير كل يوم ممكن يوقّع طلبات سليمة. عشان كده أوبر عاملت تشغيل الصلاحيات زي ما بتعامل deploy لكود جديد.
+          </p>
+
+          <h3>الخدمة متتمنعش غير لما تجهز</h3>
+          <p>
+            الخدمة متنقلش من المراقبة للمنع غير بعد ما التوليد الأوتوماتيك يقف، والـ shadow denials توصل لصفر، وما يظهرش أي رفض خلال مدة متفق عليها. في الأول كانوا بيطلبوا مراجعة بني آدم للسياسة وللأرقام قبل التشغيل.
+          </p>
+          <p>
+            والتوسيع نفسه مشى على مراحل: الأنظمة الأقل خطورة الأول، وبعدين الأهم. كده بيتعلموا من الغلط وهو لسه رخيص.
+          </p>
+
+          <h3>تغيير السياسة زي تغيير الكود</h3>
+          <ul>
+            <li><strong>Canary الأول:</strong> السياسة تنزل منطقة تجريبية، وبعدين منطقة ورا منطقة عن طريق توزيع الإعدادات. الأنظمة الأهم بتاخد وقت استقرار أطول بين المناطق.</li>
+            <li><strong>لو ظهر رفض جديد:</strong> الإطلاق يقف، ويحصل rollback لوحده، وصاحب الخدمة يوصله تنبيه.</li>
+            <li><strong>قبل ما تشيل صلاحية:</strong> السياسة الجديدة تتجرب على الترافيك القديم، والناس اللي هتتأثر لازم توافق قبل ما البرودكشن يتلمس.</li>
+            <li><strong>زرار الطوارئ:</strong> لو الدنيا ولعت، في طريقة تقفل فحص الصلاحيات بسرعة.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-rollout-title">
+            <p class="authz-viz-kicker">Safe enforcement</p>
+            <h2 class="authz-viz-title" id="authz-rollout-title">من المراقبة للمنع، خطوة بخطوة</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>الجاهزية: shadow denials = 0</strong>
+                  <p>وقف التوليد، وبص على آخر مدة. لو لسه في رفض وهمي، الخدمة ترجع للاكتشاف.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>جرّب على الترافيك القديم</strong>
+                  <p>خصوصاً وإنت بتشيل متصل: مين هيتقطع لو السياسة دي اشتغلت دلوقتي؟</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>Canary، وبعدين منطقة منطقة</strong>
+                  <p>انتشار صغير، وقت استقرار على حسب الأهمية، ومراقبة أي رفض جديد في كل نقلة.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>يا rollback، يا كمّل الأسطول</strong>
+                  <p>الرفض اللي محدش كان مستنيه بيوقف الانتشار ويرجع السياسة القديمة. والطوارئ تقدر تقفل الفحص كله.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-zones-title">
+            <p class="authz-viz-kicker">Zonal rollout</p>
+            <h2 class="authz-viz-title" id="authz-zones-title">منطقة ورا منطقة، عشان الضرر يفضل صغير</h2>
+            <div class="authz-zones">
+              <div class="authz-zone authz-zone--canary">
+                <b>Canary</b>
+                <span>أول منطقة تشوف المنع الحقيقي</span>
+              </div>
+              <div class="authz-zone authz-zone--live">
+                <b>Zone 2</b>
+                <span>بعد وقت استقرار ومراقبة الرفض</span>
+              </div>
+              <div class="authz-zone">
+                <b>Zone 3</b>
+                <span>نفس الشرط: مفيش رفض جديد</span>
+              </div>
+              <div class="authz-zone">
+                <b>باقي الأسطول</b>
+                <span>الإكمال بعد ما الإشارة تهدى</span>
+              </div>
+            </div>
+            <p class="authz-note">لو ظهر رفض في أي منطقة، التوسع يقف. ينفع ترجع قبل ما السياسة توصل لباقي الأجهزة.</p>
+          </div>
+
+          <h2>٥. حاجات البرودكشن علّمها لهم بالعافية</h2>
+          <p>
+            كل الاحتياطات دي ما منعتش المفاجآت.
+          </p>
+          <ul>
+            <li><strong>اللي حصل قبل كده مش ضمان لبكرة:</strong> خدمة قعدت أكتر من تلات شهور والمراقبة نضيفة. بعدين حملة إعلان اتشغلت بالإيد، وفتحت مسار اتصال ما ظهرش ولا مرة في المدة دي. الترافيك القديم يديك دليل كويس، ومش هيوريك كل شغل جاي.</li>
+            <li><strong>الاتصالات اتقطعت مرة واحدة:</strong> تحديث إعداد الـ RBAC جوه Envoy كان بيقفل الاتصالات الطويلة اللي ماسكة على الفلتر ده. تغيير سياسة واصل لأجهزة كتير كان ممكن يقطع اتصالات آلاف السيرفرات في ثواني، والـ latency يطلع على الأنظمة اللي ليها state.</li>
+          </ul>
+          <p>
+            الحل إنهم سابوا أكتر من نسخة سياسة عايشة مع بعض. الاتصال القديم يكمّل على الإعداد اللي بدأ عليه، والاتصال الجديد ياخد السياسة الجديدة. بعدين ظهرت مشكلة أهدى: ترجمة السياسة لازم تطلع بنفس الترتيب كل مرة. لو نفس المدخل طلّع المتصلين بترتيب مختلف، Envoy يفتكر إن دي نسخة جديدة، والاتصالات تتقطع من غير سبب. الترتيب الثابت وقّف التحديثات الوهمية دي.
+          </p>
+          <p>
+            ومش كل تغيير بيستنى نفس الطابور. لو بتضيف متصل، ينفع تستنى التوزيع العادي. لو بتشيل صلاحية، الحذف يعدّي تجميع النسخ عشان الوصول يتقفل في وقته.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-churn-title">
+            <p class="authz-viz-kicker">Connection churn</p>
+            <h2 class="authz-viz-title" id="authz-churn-title">تحديث السياسة ما يقتلش الاتصال اللي شغال</h2>
+            <div class="authz-churn">
+              <div class="authz-lane authz-lane--bad">
+                <h3>قبل الإصلاح</h3>
+                <p>RBAC يتحدث، الاتصالات الطويلة تتقطع، آلاف الأجهزة تعيد الاتصال مع بعض، والـ latency يطّ على الأنظمة اللي ليها state.</p>
+              </div>
+              <div class="authz-lane authz-lane--good">
+                <h3>بعد الإصلاح</h3>
+                <p>نسختين سياسة عايشين مع بعض. القديمة تكمّل الاتصالات الحالية، والجديدة تستقبل اللي جاي. والترتيب الثابت يمنع Envoy إنه يعتبر إعادة الترتيب تحديث جديد.</p>
+              </div>
+            </div>
+          </div>
+
+          <h2>٦. أقل صلاحيات مش مشروع تخلّصه وتمشي</h2>
+          <p>
+            Least Privilege مش حاجة تتعمل مرة. الخدمات بتتغير، والعلاقات بتتغير. بعد ما التوليد والإطلاق استقروا، الفرق بقت تعتمد على الأوتوميشن في أول سياسة. المراجعة البشرية كانت في الغالب بتتأكد إن المتصلين المتوقعين موجودين. ولما Shadow Mode والصفر رفض والإطلاق المتدرج ادّوا ثقة، أوبر بقت تنشر الـ baseline الأول أوتوماتيك. التغييرات اللي بعد كده، زي خدمة جديدة داخلة على خدمة تانية، فضلت تتراجع ببني آدم، لأن النطاق أضيق والنية أوضح.
+          </p>
+          <ul>
+            <li><strong>حواجز في Charter:</strong> هوية SPIFFE المكسورة تترفض. وكمان الصلاحية الواسعة، زي إنك تدي دخول لنوع كامل من الخدمات بـ wildcard زي <code>spiffe://…/services/*</code>.</li>
+            <li><strong>Linters للمطورين:</strong> لو الكود فتح مسار استدعاء جديد، الـ linter ينبه وإنت في الـ code review إن سياسة الصلاحيات محتاجة تتحدث قبل ما تنزل.</li>
+            <li><strong>الصلاحيات اللي ماتت:</strong> الشغل ماشي على اكتشاف المتصلين اللي بقالهم مدة ما بيتصلوش، واقتراح إن صلاحيتهم تتشال.</li>
+            <li><strong>التشديد على قد الخطر:</strong> كل workload ماشي على نفس الخط الأساسي. الدقة الزيادة والمراجعة الأتقل للحاجات الأهم. وبيبصوا كمان على عدد طلبات المراجعة ووقت الموافقة، عشان الأمان ما يبقاش عنق زجاجة.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-life-title">
+            <p class="authz-viz-kicker">Policy lifecycle</p>
+            <h2 class="authz-viz-title" id="authz-life-title">الصلاحيات عايشة في دورة، مش في ترحيل لمرة واحدة</h2>
+            <div class="authz-loop">
+              <div class="authz-loop-item">
+                <b>اكتشاف</b>
+                <span>Shadow ومقاييس ومراقبة طويلة</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>توليد</b>
+                <span>baseline أوتوماتيك على الخدمة والبيئة</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>تشغيل المنع</b>
+                <span>جاهزية، تجربة، canary، rollback</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>متابعة</b>
+                <span>linters وحواجز وشيل الصلاحيات الميتة</span>
+              </div>
+            </div>
+            <p class="authz-note">أي تكامل جديد بيرجع الدورة من الأول، أو على الأقل يعدّي على مراجعة التغيير الصغير، عشان الصلاحيات ما تتوسّعش مع الوقت.</p>
+          </div>
+
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>المرحلة</th>
+                <th>إيه اللي بيتعمل لوحده؟</th>
+                <th>البني آدم بيتدخل فين؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>أول سياسة</td>
+                <td>الـ baseline يتولد من ترافيك البرودكشن، ويتنشر بعد ما الإشارة تهدى</td>
+                <td>في الأول: مراجعة السياسة والأرقام قبل المنع</td>
+              </tr>
+              <tr>
+                <td>تغيير بعد كده</td>
+                <td>الـ linter ينبه لمسار جديد، والتجربة توريك مين هيتأثر</td>
+                <td>مراجعة التكامل الجديد، لأن النية أوضح والنطاق أصغر</td>
+              </tr>
+              <tr>
+                <td>الشغل المستمر</td>
+                <td>اقتراح شيل المتصلين الساكتين، ورفض الـ wildcards</td>
+                <td>يقرر فين الدقة الزيادة تستاهل تعبها</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>في الآخر</h2>
+          <p>
+            اللي أوبر عملته بيقول إن أصعب حتة في Service-to-Service Authorization مش إنك تاخد قرار المنع بسرعة. الأصعب إنك تفضل ماسك دورة حياة السياسة وإنت السيستم بيكبر.
+          </p>
+          <ul>
+            <li>اكتشاف العلاقات الصح، وتحويلها لسياسات تتدار، وتضييق الصلاحيات مع الوقت، من غير ما كل فريق يعمل ده بإيده.</li>
+            <li>التوليد والترجمة والتوزيع والمنع كلهم يقدروا يلمسوا الترافيك الحي. فالتغيير محتاج نفس حذر الـ CI/CD: تجربة، إطلاق براحة، مراقبة، رجوع، وحد للضرر.</li>
+            <li>الأوتوميشن ياخد الشغل المتكرر والواضح. الحواجز والتنبيهات تمشي مع المطور. والمراجعة البشرية تفضل للحاجات اللي النية أو الخطر فيها محتاجين رأي.</li>
+          </ul>
+          <p>
+            بعد أربع سنين، التفويض عندهم بقى حاجة شغالة على البرودكشن: أكتر من 3.5 مليون قرار في الثانية، وسياسات على أكتر من 255 ألف متصل. والخطوة الجاية اللي بيتكلموا عنها هي verifiable delegation: الوكيل ده بيتصرف باسم مين، وبأي صلاحية، ومع سياق التنفيذ، خصوصاً مع شغل الـ agents.
+          </p>
+          <p>
+            المصدر:
+            <a href="https://www.uber.com/us/en/blog/service-to-service-authorization/" rel="noopener noreferrer">Scaling Service-to-Service Authorization at Uber</a>
+            ، مقال أوبر يوم 18 ديسمبر 2026.
+          </p>
+
+          <p class="post-tags" style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-muted);">
+            #ZeroTrust #Authorization #Envoy #ServiceMesh #DistributedSystems #Uber #Security
+          </p>
+              </div>
+
+              <div id="section-en" class="post-lang-panel" role="tabpanel" aria-labelledby="tab-post-en" lang="en" dir="ltr" hidden>
+          <p class="authz-source">
+            This is a reading of Uber’s post
+            <a href="https://www.uber.com/us/en/blog/service-to-service-authorization/" rel="noopener noreferrer">Scaling Service-to-Service Authorization at Uber</a>
+            from 18 December 2026. The numbers and rollout details come from that article. The diagrams here are drawn for this page.
+          </p>
+
+          <section class="vocab" id="vocab-en" aria-labelledby="vocab-en-title">
+            <h2 id="vocab-en-title">Vocabulary</h2>
+            <p class="vocab-intro">Short meanings for the technical words in this article. A dotted underline jumps here.</p>
+            <dl class="vocab-list">
+              <div id="vocab-en-zero-trust"><dt>Zero Trust</dt><dd>A security stance: do not trust a call just because it comes from inside the network. Check every request.</dd></div>
+              <div id="vocab-en-authentication"><dt>Authentication</dt><dd>Confirming that the caller really is that service, not an impersonator. Sometimes shortened to AuthN.</dd></div>
+              <div id="vocab-en-authorization"><dt>Authorization</dt><dd>After identity is known, deciding whether that caller may reach this service or this data. Sometimes shortened to AuthZ.</dd></div>
+              <div id="vocab-en-mtls"><dt>mTLS</dt><dd>Short for mutual TLS. The connection is encrypted, and both sides present a certificate that proves who they are.</dd></div>
+              <div id="vocab-en-tls"><dt>TLS</dt><dd>The protocol that encrypts a network connection, the same family behind the lock icon in a browser.</dd></div>
+              <div id="vocab-en-service-mesh"><dt>Service Mesh</dt><dd>A network layer between services. It handles connections, identity, and policy without each service coding that itself.</dd></div>
+              <div id="vocab-en-spiffe"><dt>SPIFFE</dt><dd>A standard for workload identity. It gives a service a stable name such as <code>spiffe://…</code> instead of relying on an IP address.</dd></div>
+              <div id="vocab-en-workload"><dt>workload</dt><dd>A running copy of a service or program on a machine. The identity here belongs to that work, not to a human user.</dd></div>
+              <div id="vocab-en-caller"><dt>caller</dt><dd>The side that starts the request: the service or system that is calling another service.</dd></div>
+              <div id="vocab-en-certificate"><dt>certificate</dt><dd>A digital document that proves identity. In mTLS, the service name is read from that certificate.</dd></div>
+              <div id="vocab-en-charter"><dt>Charter</dt><dd>Uber’s internal platform for writing authorization policy in the service owner’s language, without Envoy config.</dd></div>
+              <div id="vocab-en-envoy"><dt>Envoy</dt><dd>A network proxy in front of the service. It accepts the connection, reads the identity, and applies allow or deny.</dd></div>
+              <div id="vocab-en-envoy-manager"><dt>Envoy Manager</dt><dd>The piece that takes a Charter policy, looks at the workloads and ports on that host, and turns it into Envoy config.</dd></div>
+              <div id="vocab-en-rbac"><dt>RBAC</dt><dd>Short for Role-Based Access Control. Here it means rules that decide who may connect, based on the caller’s identity.</dd></div>
+              <div id="vocab-en-proxy"><dt>proxy</dt><dd>A middle hop that receives the request before the service does. Envoy is that proxy at the door of the host.</dd></div>
+              <div id="vocab-en-yaml"><dt>YAML</dt><dd>A format for config files. Uber let service owners write policy without editing Envoy YAML.</dd></div>
+              <div id="vocab-en-port"><dt>port</dt><dd>The numbered door a service listens on inside a machine. One host can run several services on different ports.</dd></div>
+              <div id="vocab-en-fleet"><dt>fleet</dt><dd>All the servers and hosts that run Uber’s services, across its zones.</dd></div>
+              <div id="vocab-en-shadow-mode"><dt>Shadow Mode</dt><dd>Watch-only mode. The filter sees a violation and records it, without blocking the request.</dd></div>
+              <div id="vocab-en-shadow-denial"><dt>shadow denial</dt><dd>A pretend deny: the request would have been blocked if the policy were enforcing, but in watch mode it still goes through.</dd></div>
+              <div id="vocab-en-metrics"><dt>metrics</dt><dd>Aggregated counts, such as how often one service called another. Lighter than storing every connection as its own record.</dd></div>
+              <div id="vocab-en-m3"><dt>M3</dt><dd>The metrics platform Uber used to collect caller relationships across the fleet.</dd></div>
+              <div id="vocab-en-logs" data-aliases="log"><dt>logs</dt><dd>Event records. If every connection becomes a log line, the volume grows fast and fleet-wide analysis stops being practical.</dd></div>
+              <div id="vocab-en-baseline"><dt>baseline</dt><dd>The first policy. It is generated from real traffic, then teams tighten or adjust it.</dd></div>
+              <div id="vocab-en-api"><dt>API</dt><dd>A callable interface. One service can expose dozens or thousands of APIs.</dd></div>
+              <div id="vocab-en-fan-out"><dt>fan-out</dt><dd>One party calling many services. A monitoring system walking the fleet is a typical case.</dd></div>
+              <div id="vocab-en-fan-in"><dt>fan-in</dt><dd>Many services calling one party. A config or storage service that everyone needs is a typical case.</dd></div>
+              <div id="vocab-en-canary"><dt>Canary</dt><dd>A trial zone. The change lands there first, and only then spreads to the other zones.</dd></div>
+              <div id="vocab-en-rollback"><dt>rollback</dt><dd>Returning to the previous version when a change causes unexpected denials or failures.</dd></div>
+              <div id="vocab-en-bake-time"><dt>bake time</dt><dd>A waiting period after a change lands, so you can see its effect before widening it.</dd></div>
+              <div id="vocab-en-blast-radius"><dt>blast radius</dt><dd>How much of the system can be hurt if the change is wrong.</dd></div>
+              <div id="vocab-en-cicd"><dt>CI/CD</dt><dd>The usual path for shipping code: build, test, release carefully, and watch. Uber treated policy changes with the same care.</dd></div>
+              <div id="vocab-en-deploy"><dt>deploy</dt><dd>Publishing a change to production. Here a policy change was handled like a code deploy.</dd></div>
+              <div id="vocab-en-latency"><dt>latency</dt><dd>Response time. If connections drop all at once, requests take longer while clients reconnect.</dd></div>
+              <div id="vocab-en-connection-churn"><dt>connection churn</dt><dd>Connections closing and reopening in a burst. A policy update was doing that to long-lived connections.</dd></div>
+              <div id="vocab-en-stateful"><dt>stateful</dt><dd>A system that holds state or a long connection. Dropping that connection hurts more than a short ordinary request.</dd></div>
+              <div id="vocab-en-least-privilege"><dt>Least Privilege</dt><dd>Give a service only the access it needs to do its job, not a wide spare grant.</dd></div>
+              <div id="vocab-en-wildcard"><dt>wildcard</dt><dd>A symbol such as <code>*</code> that opens a whole group. It is risky here because it can grant access to an entire class of services.</dd></div>
+              <div id="vocab-en-linter"><dt>linter</dt><dd>A tool that reads code and warns. Here it tells a developer that a new call path may need an authorization-policy update.</dd></div>
+              <div id="vocab-en-delegation"><dt>verifiable delegation</dt><dd>Delegation you can check: which agent is acting, on whose behalf, and with what authority, not just that it has an identity.</dd></div>
+              <div id="vocab-en-microservices"><dt>microservices</dt><dd>Many small services, each with its own job. A large company ends up with thousands of them calling each other.</dd></div>
+              <div id="vocab-en-service-to-service"><dt>service-to-service</dt><dd>One service calling another, not a person opening a page. The permission here is between systems inside the company.</dd></div>
+              <div id="vocab-en-production"><dt>production</dt><dd>The live environment people actually use. A mistake here shows up on real requests.</dd></div>
+              <div id="vocab-en-authn"><dt>AuthN</dt><dd>Short for authentication. The identity question: who is calling?</dd></div>
+              <div id="vocab-en-authz"><dt>AuthZ</dt><dd>Short for authorization. The permission question: may this caller pass?</dd></div>
+              <div id="vocab-en-control-plane"><dt>control plane</dt><dd>The control layer. This is where the decision is written and distributed: policy leaves Charter and reaches the hosts.</dd></div>
+              <div id="vocab-en-data-plane"><dt>data plane</dt><dd>The data layer. This is where the real request travels, and Envoy allows or denies the connection.</dd></div>
+              <div id="vocab-en-telemetry"><dt>telemetry</dt><dd>Operational data a system emits about itself, such as metrics and logs, so you can see who is calling whom.</dd></div>
+              <div id="vocab-en-granularity"><dt>granularity</dt><dd>How fine the rule is. One policy for a whole service is easier to manage than a policy for every API.</dd></div>
+              <div id="vocab-en-config"><dt>config</dt><dd>Runtime settings. A policy change is distributed as config, not as new code inside every service.</dd></div>
+              <div id="vocab-en-validation"><dt>validation</dt><dd>A check that a request or a piece of data is acceptable before the work continues. Often a shared service.</dd></div>
+              <div id="vocab-en-health-check" data-aliases="health checks"><dt>health check</dt><dd>A probe that asks a service or a node whether it is up.</dd></div>
+              <div id="vocab-en-cluster" data-aliases="clusters"><dt>cluster</dt><dd>A group of machines that work together as one system, such as a Cassandra cluster.</dd></div>
+              <div id="vocab-en-zone" data-aliases="zones"><dt>zone</dt><dd>A deployment region. The policy lands in one zone, waits, then moves to the next.</dd></div>
+              <div id="vocab-en-simulation" data-aliases="simulate,simulated"><dt>simulation</dt><dd>A dry run against old traffic, without turning blocking on. It shows who would have been cut.</dd></div>
+              <div id="vocab-en-header"><dt>header</dt><dd>Extra data carried with a request. Identity here comes from the certificate, not from a header someone could forge.</dd></div>
+              <div id="vocab-en-code-review"><dt>code review</dt><dd>Reviewing a code change before it ships. The linter warns there if a new call path has appeared.</dd></div>
+              <div id="vocab-en-agent" data-aliases="agents"><dt>agent</dt><dd>Software acting for a person or another system. Delegation has to say on whose behalf that agent is working.</dd></div>
+              <div id="vocab-en-environment"><dt>environment</dt><dd>The setting a service runs in, such as production or staging. The default policy here is service plus environment.</dd></div>
+              <div id="vocab-en-host" data-aliases="hosts"><dt>host</dt><dd>The machine the services run on. Envoy sits at the door of that host.</dd></div>
+              <div id="vocab-en-enforcement" data-aliases="enforce,enforcing"><dt>enforcement</dt><dd>Turning blocking on for real. Before that the system only watches; after readiness it starts denying forbidden requests.</dd></div>
+              <div id="vocab-en-job" data-aliases="jobs"><dt>job</dt><dd>Scheduled work, such as a nightly task or a month-end run. Those paths may not show up in a short watch window.</dd></div>
+              <div id="vocab-en-filter"><dt>filter</dt><dd>A step inside Envoy. The RBAC filter is the step that compares the caller identity with the service policy.</dd></div>
+              <div id="vocab-en-ip"><dt>IP</dt><dd>A machine’s address on the network. It can change, which is why identity here comes from SPIFFE rather than from the IP.</dd></div>
+              <div id="vocab-en-policy" data-aliases="policies"><dt>policy</dt><dd>The rule that says who is allowed to call this service.</dd></div>
+              <div id="vocab-en-mutual-tls"><dt>mutual TLS</dt><dd>The full name of mTLS: both sides prove who they are, not only the server.</dd></div>
+            </dl>
+          </section>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-scale-title-en">
+            <p class="authz-viz-kicker">Production scale</p>
+            <h2 class="authz-viz-title" id="authz-scale-title-en">What production looks like</h2>
+            <div class="authz-stats">
+              <div class="authz-stat">
+                <span class="authz-stat-value">3.5M+</span>
+                <span class="authz-stat-label">authorization decisions per second</span>
+              </div>
+              <div class="authz-stat">
+                <span class="authz-stat-value">255K+</span>
+                <span class="authz-stat-label">callers covered by policy</span>
+              </div>
+              <div class="authz-stat">
+                <span class="authz-stat-value">4 years</span>
+                <span class="authz-stat-label">building the platform and widening adoption</span>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            Writing a rule like “allow service A to call service B” is the easy part. The hard part starts when you try that at Uber’s size: thousands of microservices, more than a decade of them talking to each other, and a system that changes every day.
+          </p>
+          <p>
+            Miss one path while you turn enforcement on, and you do not just have a security hole. A slice of production can go down, and millions of people cannot book a ride or get a delivery. Uber’s own write-up says evaluating a policy was the straightforward bit. The harder question was what the policy should contain in the first place.
+          </p>
+          <p>
+            What follows is how they turned service-to-service authorization in a Zero Trust setup from a security headache into something that runs in production: more than 3.5 million decisions a second, with policies covering more than 255,000 callers.
+          </p>
+
+          <h2>1. Nobody had a full map of who called whom</h2>
+          <p>
+            Uber had already finished the authentication side. The calling service had a clear identity, and the connection ran over mTLS inside the service mesh. Then came the heavier question: is this service actually allowed to reach that data? That is authorization.
+          </p>
+          <p>
+            Authentication tells you who is calling. Authorization tells you whether they may come in. In Zero Trust, a valid identity is not a reason to open the door.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-split-title-en">
+            <p class="authz-viz-kicker">AuthN → AuthZ</p>
+            <h2 class="authz-viz-title" id="authz-split-title-en">Same connection, two different questions</h2>
+            <div class="authz-split">
+              <div class="authz-card authz-card--ok">
+                <h3>Authentication · who are you?</h3>
+                <p>The workload identity is verified, mTLS sits between both sides, and the SPIFFE ID is read from the connection itself.</p>
+              </div>
+              <div class="authz-arrow" aria-hidden="true">→</div>
+              <div class="authz-card authz-card--next">
+                <h3>Authorization · may you pass?</h3>
+                <p>The destination service’s policy decides. A correct identity on its own is not enough.</p>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            Asking every team to write its caller list by hand was never going to work. The system grew over years, so old paths piled up, and other paths only run at certain times: a nightly job, month-end payment settlement, a quarterly report, or someone in operations doing a one-off task. Miss one of those on the day you turn blocking on, and part of production falls over immediately.
+          </p>
+
+          <h2>2. Write the policy in plain language, enforce it on the network</h2>
+          <p>
+            Uber split writing the policy from enforcing it on the network. A service owner does not need to understand Envoy to say who may call them. The chain looks like this:
+          </p>
+          <ul>
+            <li><strong>Charter:</strong> the internal platform where a service owner says who may connect, without touching network config.</li>
+            <li><strong>Config distribution:</strong> the policy leaves Charter and reaches Envoy Manager on every host in the fleet.</li>
+            <li><strong>Envoy Manager:</strong> takes the policy, looks at the workloads on that host and the ports they listen on, and translates the result into Envoy RBAC config.</li>
+            <li><strong>Envoy:</strong> sits at the door of the host. Once the connection has passed mTLS, it reads the caller identity and applies the policy: forward the request, or reject it immediately.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-arch-title-en">
+            <p class="authz-viz-kicker">Control plane → data plane</p>
+            <h2 class="authz-viz-title" id="authz-arch-title-en">From the owner’s intent to a network decision</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>Charter: the owner writes who may call</strong>
+                  <p>The question stays simple: who is allowed to invoke this service? No proxy YAML required.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>Distribution: the policy reaches every host</strong>
+                  <p>Same channel used for other production config changes. Each zone and each host gets its copy.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>Envoy Manager: translate for this host</strong>
+                  <p>The policy alone is not enough. It has to be matched to the services on this machine and the ports they use.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>Envoy: decide on every connection</strong>
+                  <p>The RBAC filter compares the caller identity with the destination policy. The decision is local. The request does not wait on a central service.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="img" aria-label="Request path: the caller proves identity with mTLS, Envoy reads the identity, applies RBAC, then allows or denies">
+            <p class="authz-viz-kicker">Per-connection decision</p>
+            <h2 class="authz-viz-title">What happens to a single request?</h2>
+            <div class="authz-svg-wrap">
+            <svg class="authz-svg" viewBox="0 0 840 168" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect class="box" x="8" y="48" width="140" height="72" rx="10"/>
+              <text x="78" y="80" text-anchor="middle" font-size="14" font-weight="700">Caller</text>
+              <text class="muted" x="78" y="100" text-anchor="middle" font-size="11">SPIFFE identity</text>
+              <path d="M148 84 H188" stroke="currentColor" stroke-width="1.6"/>
+              <polygon points="188,78 200,84 188,90" fill="currentColor"/>
+              <rect class="box-accent" x="204" y="48" width="150" height="72" rx="10"/>
+              <text x="279" y="80" text-anchor="middle" font-size="14" font-weight="700">mTLS</text>
+              <text class="muted" x="279" y="100" text-anchor="middle" font-size="11">service mesh</text>
+              <path d="M354 84 H394" stroke="currentColor" stroke-width="1.6"/>
+              <polygon points="394,78 406,84 394,90" fill="currentColor"/>
+              <rect class="box-accent" x="410" y="36" width="170" height="96" rx="10"/>
+              <text x="495" y="74" text-anchor="middle" font-size="14" font-weight="700">Envoy RBAC</text>
+              <text class="muted" x="495" y="96" text-anchor="middle" font-size="11">policy of destination</text>
+              <path d="M580 64 H628" stroke="#3fb950" stroke-width="1.8"/>
+              <polygon points="628,58 642,64 628,70" fill="#3fb950"/>
+              <path d="M580 104 H628" stroke="#f85149" stroke-width="1.8"/>
+              <polygon points="628,98 642,104 628,110" fill="#f85149"/>
+              <rect class="box-ok" x="646" y="28" width="180" height="52" rx="10"/>
+              <text x="736" y="60" text-anchor="middle" font-size="14" font-weight="700">ALLOW → service</text>
+              <rect class="box-deny" x="646" y="92" width="180" height="52" rx="10"/>
+              <text x="736" y="124" text-anchor="middle" font-size="14" font-weight="700">DENY · drop</text>
+            </svg>
+            </div>
+            <div class="authz-path" style="margin-top: 0.9rem;">
+              <div class="authz-path-node">Inbound connection<span>after mTLS succeeds</span></div>
+              <div class="authz-path-node">Verified identity<span>from the certificate, not a header</span></div>
+              <div class="authz-path-node authz-path-node--gate">Destination policy<span>RBAC on the host</span></div>
+              <div class="authz-path-node">Is the caller listed?<span>direct match</span></div>
+              <div class="authz-path-node">Decision now<span>pass or drop</span></div>
+            </div>
+            <div class="authz-outcomes">
+              <div class="authz-outcome authz-outcome--allow">Allowed: the request reaches the service. The check adds a layer of defense without changing the shape of the response.</div>
+              <div class="authz-outcome authz-outcome--deny">Denied: the connection is cut. In shadow mode this is recorded as a shadow denial, and the request still goes through.</div>
+            </div>
+          </div>
+
+          <h2>3. Watch production instead of asking people</h2>
+          <p>
+            Instead of walking around asking developers who calls their services, Uber looked at the traffic itself. From those patterns they generated baseline policies.
+          </p>
+          <ol>
+            <li><strong>Shadow mode:</strong> they turned the RBAC filter on for every service. The system could see violations and record them, without blocking any request.</li>
+            <li><strong>Metrics instead of logs:</strong> if every connection became a log line, the logging pipeline could not support fleet-wide analysis. They leaned on M3, their metrics platform, and collected caller relationships with far less data.</li>
+            <li><strong>They watched for months:</strong> trips and deliveries run all day. Monthly payments, quarterly reports, and scheduled jobs keep a different calendar. So they waited several months before generating policies.</li>
+            <li><strong>Keep the grain manageable:</strong> they have more than 100,000 APIs. A policy per API would drown the teams. The default became service and environment. Finer rules go on sensitive assets, when the cost is worth it.</li>
+          </ol>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-discover-title-en">
+            <p class="authz-viz-kicker">Policy bootstrap</p>
+            <h2 class="authz-viz-title" id="authz-discover-title-en">How a policy comes out of traffic</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>Shadow RBAC on every workload</strong>
+                  <p>The system sees the violation before it is allowed to block. Production stays up while you discover.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>M3 records who called whom</strong>
+                  <p>Aggregated metrics are enough to generate a policy, and they carry fleet scale better than one log per connection.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>Wait until the rare paths show up</strong>
+                  <p>A week of watching catches daily work and misses settlements, reports, and tasks people run by hand.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>Generate a baseline, then wait for shadow denials to fall</strong>
+                  <p>As coverage grows and policies get cleaned up, shadow denials drop until they go quiet.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-telemetry-title-en">
+            <p class="authz-viz-kicker">Telemetry choice</p>
+            <h2 class="authz-viz-title" id="authz-telemetry-title-en">Why metrics, not a log per connection?</h2>
+            <div class="authz-bars">
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>Logs per connection</strong>
+                  <span>More volume than the logging stack could take for fleet-wide analysis</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--hot"></div></div>
+              </div>
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>Aggregated M3 metrics</strong>
+                  <span>The caller relationships needed to generate policy, with much less data</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--cool"></div></div>
+              </div>
+            </div>
+            <p class="authz-note">The chart shows the direction Uber described: raw logs overloaded the pipeline, and metrics became the base. Bar lengths are for illustration, not a literal measurement.</p>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-window-title-en">
+            <p class="authz-viz-kicker">Observation window</p>
+            <h2 class="authz-viz-title" id="authz-window-title-en">The watch window has to cover the business calendar</h2>
+            <div class="authz-timeline">
+              <div class="authz-tick">
+                <b>Day / week</b>
+                <span>Trips, deliveries, and the paths you see every day</span>
+              </div>
+              <div class="authz-tick">
+                <b>Month</b>
+                <span>Payments and jobs that run on a schedule</span>
+              </div>
+              <div class="authz-tick">
+                <b>Quarter</b>
+                <span>Reports, close-outs, and rarely seen paths</span>
+              </div>
+              <div class="authz-tick authz-tick--focus">
+                <b>Several months</b>
+                <span>The window Uber waited through before generating policies</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-granularity-title-en">
+            <p class="authz-viz-kicker">Policy granularity</p>
+            <h2 class="authz-viz-title" id="authz-granularity-title-en">How much precision can the teams actually manage?</h2>
+            <div class="authz-bars">
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>One policy per API · more than 100,000 endpoints</strong>
+                  <span>A heavy management load on every team</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--wide"></div></div>
+              </div>
+              <div class="authz-bar-row">
+                <div class="authz-bar-meta">
+                  <strong>Service + environment as the default boundary</strong>
+                  <span>A baseline you can generate and keep, with tighter rules on sensitive assets</span>
+                </div>
+                <div class="authz-bar-track" aria-hidden="true"><div class="authz-bar-fill authz-bar-fill--narrow"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <h3>Some relationships a single service owner cannot see</h3>
+          <p>
+            Look at the whole fleet and patterns appear that are hard to spot from inside one service. Some infrastructure systems fan out to many services to collect operational data or act as a shared proxy. Other services see the reverse: everyone calls them because they provide config, validation, or some shared capability. That is fan-in. The relationship may run all the time, once a month, or only when someone asks.
+          </p>
+          <p>
+            Uber sat with more than 15 platform teams, across storage, build, and other infrastructure, and wrote those patterns down explicitly. Things like MySQL replication between nodes, or health checks across Cassandra clusters, went into policy once. Nobody had to rediscover them for every instance.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-patterns-title-en">
+            <p class="authz-viz-kicker">Fleet patterns</p>
+            <h2 class="authz-viz-title" id="authz-patterns-title-en">Two shapes the policy has to see</h2>
+            <div class="authz-patterns">
+              <div class="authz-pattern">
+                <h3>Fan-out · one platform calls everyone</h3>
+                <p>Monitoring or a proxy invokes many services. The policy needs that caller once, not a handwritten list for every destination.</p>
+                <div class="authz-fan">
+                  <div class="authz-fan-node authz-fan-node--hub">platform caller</div>
+                  <div class="authz-fan-row">
+                    <span class="authz-fan-node">svc A</span>
+                    <span class="authz-fan-node">svc B</span>
+                    <span class="authz-fan-node">svc C</span>
+                    <span class="authz-fan-node">svc D</span>
+                  </div>
+                </div>
+              </div>
+              <div class="authz-pattern">
+                <h3>Fan-in · everyone lands on a shared service</h3>
+                <p>Config, validation, or storage that everyone needs. Miss this pattern, and turning enforcement on cuts a whole piece of infrastructure.</p>
+                <div class="authz-fan">
+                  <div class="authz-fan-row">
+                    <span class="authz-fan-node">svc A</span>
+                    <span class="authz-fan-node">svc B</span>
+                    <span class="authz-fan-node">svc C</span>
+                    <span class="authz-fan-node">svc D</span>
+                  </div>
+                  <div class="authz-fan-node authz-fan-node--hub">shared service</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p>
+            At that scale you cannot wait for thousands of teams to rebuild years of relationships by hand. The platform has to turn production behavior into a least-privilege policy, and repeat the same shape across the fleet.
+          </p>
+
+          <h2>4. How did they turn blocking on without taking production down?</h2>
+          <p>
+            Generating the policy is half the story. Even a policy that looks right on paper can break legitimate requests when you publish it onto a system that changes every day. So Uber treated authorization enforcement the way they treat a code deploy.
+          </p>
+
+          <h3>A service does not start blocking until it is ready</h3>
+          <p>
+            A service moves from watching to blocking only after automatic generation is paused, shadow denials have reached zero, and no denial has appeared for an agreed window. Early on they also asked a person to review the generated policy and the numbers before enforcement.
+          </p>
+          <p>
+            Rollout itself went in stages: lower-risk systems first, then the more important ones. That way mistakes stay cheap while the team is still learning.
+          </p>
+
+          <h3>A policy change is a code change</h3>
+          <ul>
+            <li><strong>Canary first:</strong> the policy lands in a test zone, then zone by zone through config distribution. More important systems wait longer between zones.</li>
+            <li><strong>If a new denial appears:</strong> the rollout stops, rolls back on its own, and the service owner gets a notice.</li>
+            <li><strong>Before removing access:</strong> the new policy is simulated against historical traffic, and the people who would be affected have to acknowledge it before production is touched.</li>
+            <li><strong>Emergency switch:</strong> if things go badly, there is a way to turn the authorization check off quickly.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-rollout-title-en">
+            <p class="authz-viz-kicker">Safe enforcement</p>
+            <h2 class="authz-viz-title" id="authz-rollout-title-en">From watching to blocking, one step at a time</h2>
+            <div class="authz-flow">
+              <div class="authz-step">
+                <span class="authz-step-num">1</span>
+                <div>
+                  <strong>Readiness: shadow denials = 0</strong>
+                  <p>Pause generation and look at the latest window. If shadow denials are still showing up, the service goes back to discovery.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">2</span>
+                <div>
+                  <strong>Simulate against old traffic</strong>
+                  <p>Especially when removing a caller: who gets cut if this policy went live right now?</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">3</span>
+                <div>
+                  <strong>Canary, then zone by zone</strong>
+                  <p>A small blast radius, a bake time based on criticality, and a watch for new denials at every hop.</p>
+                </div>
+              </div>
+              <div class="authz-join" aria-hidden="true"></div>
+              <div class="authz-step">
+                <span class="authz-step-num">4</span>
+                <div>
+                  <strong>Roll back, or finish the fleet</strong>
+                  <p>An unexpected denial stops the spread and restores the previous policy. The emergency path can disable the check entirely.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-zones-title-en">
+            <p class="authz-viz-kicker">Zonal rollout</p>
+            <h2 class="authz-viz-title" id="authz-zones-title-en">Zone by zone, so the damage stays small</h2>
+            <div class="authz-zones">
+              <div class="authz-zone authz-zone--canary">
+                <b>Canary</b>
+                <span>First zone to see real blocking</span>
+              </div>
+              <div class="authz-zone authz-zone--live">
+                <b>Zone 2</b>
+                <span>After bake time and a denial check</span>
+              </div>
+              <div class="authz-zone">
+                <b>Zone 3</b>
+                <span>Same gate: no new denials</span>
+              </div>
+              <div class="authz-zone">
+                <b>Rest of fleet</b>
+                <span>Finish once the signal stays quiet</span>
+              </div>
+            </div>
+            <p class="authz-note">If a denial shows up in any zone, expansion stops. You can roll back before the policy reaches the rest of the hosts.</p>
+          </div>
+
+          <h2>5. What production taught them the hard way</h2>
+          <p>
+            All of those precautions still left room for surprises.
+          </p>
+          <ul>
+            <li><strong>Yesterday is not a promise about tomorrow:</strong> one service sat for more than three months with a clean watch window. Then an advertising campaign was started by hand and opened a call path that had never appeared in that window. Old traffic is good evidence. It will not show you every piece of work still to come.</li>
+            <li><strong>Connections dropped all at once:</strong> updating Envoy RBAC config was draining long-lived connections tied to that filter chain. A widely distributed policy change could drop connections on thousands of hosts within seconds, and latency jumped on stateful systems.</li>
+          </ul>
+          <p>
+            The fix was to keep more than one policy version alive. An old connection finishes on the config it started with, and a new connection picks up the new policy. Then a quieter bug showed up: policy translation has to come out in the same order every time. If the same input produced callers in a different order, Envoy treated that as a new version, and connections dropped for no real reason. Stable ordering stopped those phantom updates.
+          </p>
+          <p>
+            Not every change waits in the same queue. Adding a caller can wait for normal distribution. Removing access skips version batching so the permission is revoked on time.
+          </p>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-churn-title-en">
+            <p class="authz-viz-kicker">Connection churn</p>
+            <h2 class="authz-viz-title" id="authz-churn-title-en">A policy update should not kill a live connection</h2>
+            <div class="authz-churn">
+              <div class="authz-lane authz-lane--bad">
+                <h3>Before the fix</h3>
+                <p>RBAC updates, long-lived connections drain, thousands of hosts reconnect together, and latency jumps on stateful systems.</p>
+              </div>
+              <div class="authz-lane authz-lane--good">
+                <h3>After the fix</h3>
+                <p>Two policy versions live side by side. The old one finishes current connections, and the new one takes whatever comes next. Stable ordering stops Envoy from treating a reshuffle as a new update.</p>
+              </div>
+            </div>
+          </div>
+
+          <h2>6. Least privilege is not a project you finish and walk away from</h2>
+          <p>
+            Least privilege is ongoing. Services change, and relationships change. Once generation and rollout settled, teams leaned on automation for the first policy. Human review was mostly checking that the expected callers were present. After shadow mode, a zero-denial bar, and staged rollout built enough confidence, Uber started publishing the initial baseline automatically. Later changes, such as a new service calling another, still get a human review, because the scope is smaller and the intent is clearer.
+          </p>
+          <ul>
+            <li><strong>Guardrails in Charter:</strong> a broken SPIFFE identity is rejected. So is a wide grant, such as opening access to a whole class of services with a wildcard like <code>spiffe://…/services/*</code>.</li>
+            <li><strong>Linters for developers:</strong> if the code opens a new call path, the linter warns during code review that the authorization policy may need an update before the change ships.</li>
+            <li><strong>Dead permissions:</strong> work is underway to find callers that have been quiet for a set period and suggest removing their access.</li>
+            <li><strong>Tighten where the risk justifies it:</strong> every workload meets the same baseline. Extra precision and heavier review stay on the more important assets. They also watch review volume and approval time, so security does not become the bottleneck.</li>
+          </ul>
+
+          <div class="authz-viz" role="group" aria-labelledby="authz-life-title-en">
+            <p class="authz-viz-kicker">Policy lifecycle</p>
+            <h2 class="authz-viz-title" id="authz-life-title-en">Permissions live in a loop, not a one-time migration</h2>
+            <div class="authz-loop">
+              <div class="authz-loop-item">
+                <b>Discover</b>
+                <span>Shadow mode, metrics, and a long watch</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>Generate</b>
+                <span>Automatic baseline on service and environment</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>Enforce</b>
+                <span>Readiness, simulation, canary, rollback</span>
+              </div>
+              <div class="authz-loop-item">
+                <b>Maintain</b>
+                <span>Linters, guardrails, and removing dead access</span>
+              </div>
+            </div>
+            <p class="authz-note">Any new integration starts the loop again, or at least goes through a review of the small change, so permissions do not quietly widen over time.</p>
+          </div>
+
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>What runs on its own?</th>
+                <th>Where does a person step in?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>First policy</td>
+                <td>The baseline is generated from production traffic and published after the signal goes quiet</td>
+                <td>Early on: review the policy and the numbers before blocking</td>
+              </tr>
+              <tr>
+                <td>Later change</td>
+                <td>The linter flags a new path, and simulation shows who would be affected</td>
+                <td>Review the new integration, because intent is clearer and the scope is smaller</td>
+              </tr>
+              <tr>
+                <td>Ongoing work</td>
+                <td>Suggest removing quiet callers, and reject wildcards</td>
+                <td>Decide where extra precision is worth the operational cost</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Where this leaves you</h2>
+          <p>
+            Uber’s work says the hardest part of service-to-service authorization is not making the deny decision quickly. The hard part is holding the policy lifecycle while the system keeps growing.
+          </p>
+          <ul>
+            <li>Find the real relationships, turn them into policies people can manage, and keep tightening access over time, without every team doing that by hand.</li>
+            <li>Generation, translation, distribution, and enforcement can all touch live traffic. A change needs the same care as CI/CD: simulate, roll out slowly, watch, roll back, and cap the blast radius.</li>
+            <li>Automation takes the repeated, obvious work. Guardrails and hints travel with the developer. Human review stays on the cases where intent or risk needs a judgment.</li>
+          </ul>
+          <p>
+            After four years, authorization there is a production capability: more than 3.5 million decisions a second, and policies for more than 255,000 callers. The next step they talk about is verifiable delegation: which agent is acting, on whose behalf, with what authority, and with execution context, especially as agent workflows grow.
+          </p>
+          <p>
+            Source:
+            <a href="https://www.uber.com/us/en/blog/service-to-service-authorization/" rel="noopener noreferrer">Scaling Service-to-Service Authorization at Uber</a>,
+            Uber’s post from 18 December 2026.
+          </p>
+
+          <p class="post-tags" style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-muted);">
+            #ZeroTrust #Authorization #Envoy #ServiceMesh #DistributedSystems #Uber #Security
+          </p>
+              </div>
+            </div>
+          </div>
+
+          <p style="margin-top: 2rem;">
+            <a href="index.html">&larr; Back to Blog · العودة للمدونة</a>
+          </p>
+        </div>
+      </article>
+      <section class="giscus-section container" aria-label="Comments">
+        <div id="giscus-container"></div>
+      </section>

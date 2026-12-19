@@ -21,6 +21,7 @@ khaledweka.github.io/
 └── docs/
     ├── portfolio-site.md
     ├── database-indexes-and-caching.md
+    ├── uber-zero-trust-service-authorization.md
     └── fintech-logistics-architecture.md   # Reference architecture summary
 ```
 
