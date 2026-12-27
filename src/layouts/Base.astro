@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { SITE, BUILD_ID } from '../data/site';
 
 interface Props {
     title: string;
@@ -11,25 +12,50 @@ interface Props {
     arPath?: string;
     selfPath?: string;
     inner?: boolean;
+    image?: string;
+    ogType?: 'website' | 'article';
 }
 
-const { title, description, lang = 'en', langRedirect = false, enPath, arPath, selfPath, inner = false } = Astro.props;
-const siteOrigin = 'https://khaledweka.github.io';
+const { title, description, lang = 'en', langRedirect = false, enPath, arPath, selfPath, inner = false, image = '/assets/og-default.png', ogType = 'website' } = Astro.props;
+
+const canonical = SITE + (selfPath ?? (lang === 'ar' ? arPath : enPath));
 ---
 <!DOCTYPE html>
 <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="dark">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script is:inline>
+  (function () {
+    document.documentElement.classList.add('js');
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+  </script>
     <meta name="description" content={description}>
     <title>{title}</title>
+    <link rel="canonical" href={canonical}>
+    <meta property="og:site_name" content={lang === 'ar' ? 'خالد الوكيل' : 'Khaled Alwakeel'}>
+    <meta property="og:type" content={ogType}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:url" content={canonical}>
+    <meta property="og:image" content={SITE + image}>
+    <meta property="og:locale" content={lang === 'ar' ? 'ar_EG' : 'en_US'}>
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/rss+xml" title="Khaled Alwakeel" href="/rss.xml">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14162a" media="(prefers-color-scheme: dark)">
     {selfPath && !langRedirect ? (
-      <link rel="alternate" hreflang={lang} href={siteOrigin + selfPath}>
+      <link rel="alternate" hreflang={lang} href={SITE + selfPath}>
     ) : (
       <>
-        <link rel="alternate" hreflang="en" href={siteOrigin + enPath}>
-        <link rel="alternate" hreflang="ar" href={siteOrigin + arPath}>
-        <link rel="alternate" hreflang="x-default" href={siteOrigin + enPath}>
+        <link rel="alternate" hreflang="en" href={SITE + enPath}>
+        <link rel="alternate" hreflang="ar" href={SITE + arPath}>
+        <link rel="alternate" hreflang="x-default" href={SITE + enPath}>
       </>
     )}
     {langRedirect && (
@@ -63,7 +89,10 @@ const siteOrigin = 'https://khaledweka.github.io';
     })();
       </script>
     )}
-    <link rel="stylesheet" href="/css/styles.css">
+    {(lang === 'ar' ? ['markazi-arabic', 'plex-arabic-400'] : ['markazi-latin', 'plex-latin-400']).map((f) => (
+      <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin>
+    ))}
+    <link rel="stylesheet" href={`/css/styles.css?v=${BUILD_ID}`}>
     <slot name="head" />
   </head>
   <body>
@@ -74,7 +103,7 @@ const siteOrigin = 'https://khaledweka.github.io';
       </main>
       <Footer lang={lang} inner={inner} />
     </div>
-    <script is:inline src="/js/main.js"></script>
-    <script is:inline src="/js/giscus.js" defer></script>
+    <script is:inline src={`/js/main.js?v=${BUILD_ID}`}></script>
+    <script is:inline src={`/js/giscus.js?v=${BUILD_ID}`} defer></script>
   </body>
 </html>

@@ -5,7 +5,9 @@ titleAr: 'لماذا تنهار الخوادم؟ مشكلة الاتصال بق�
 excerptAr: 'الإفراط في استخدام "new DatabaseConnection()" قد يفتح 1000 اتصال لـ 1000 مستخدم. نمط الـ Singleton يوفّر الذاكرة ويُبقي خادمك حيًّا.'
 date: 2025-03-18
 lang: en
+topics: [databases, architecture]
 description: 'Why Servers Crash: The Database Connection Problem - Khaled Alwakeel. How the Singleton pattern solves excessive database connections.'
+image: '/assets/blog/singleton-problem.png'
 ---
 <p>
   Massive memory because of the database? 🤯
@@ -54,8 +56,4 @@ description: 'Why Servers Crash: The Database Connection Problem - Khaled Alwake
 
 <p>
   While Singleton is awesome (we also use it for loggers and configurations), be super careful with it—it can complicate unit testing or turn into uncontrollable global state.
-</p>
-
-<p>
-  <a href="index.html">&larr; Back to Blog</a>
 </p>

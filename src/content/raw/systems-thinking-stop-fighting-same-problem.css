@@ -42,7 +42,7 @@
       top: 0;
       width: 1.6rem;
       height: 1.6rem;
-      border-radius: 50%;
+      border-radius: 0;
       display: grid;
       place-items: center;
       font-size: .85rem;

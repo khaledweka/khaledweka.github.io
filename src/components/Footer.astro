@@ -5,61 +5,28 @@ interface Props {
 }
 
 const { lang, inner = false } = Astro.props;
-
-const copy = {
-    en: {
-        about: 'About',
-        blog: 'Blog',
-        experience: 'Experience',
-        skills: 'Skills',
-        certifications: 'Certifications',
-        allPosts: 'All posts',
-        allPostsHref: '/blog/index.html',
-        contact: 'Contact',
-        copyright: `© ${new Date().getFullYear()} Khaled Alwakeel`,
-    },
-    ar: {
-        about: 'نبذة',
-        blog: 'المدونة',
-        experience: 'الخبرات',
-        skills: 'المهارات',
-        certifications: 'الشهادات',
-        allPosts: 'كل المقالات',
-        allPostsHref: '/ar/blog/index.html',
-        contact: 'تواصل معي',
-        copyright: `© ${new Date().getFullYear()} خالد الوكيل`,
-    },
-};
-
-const t = copy[lang];
-
-// Inner pages (blog posts) link section anchors back to the home page
-const home = lang === 'ar' ? '/ar/index.html' : '/index.html';
-const blogHref = lang === 'ar' ? '/ar/blog/index.html' : '/blog/index.html';
+const year = new Date().getFullYear();
+const t = lang === 'ar'
+    ? { email: 'البريد الإلكتروني', copyright: `© ${year} خالد الوكيل`, blogViews: 'مشاهدات المدونة', updated: 'آخر تحديث' }
+    : { email: 'Email', copyright: `© ${year} Khaled Alwakeel`, blogViews: 'Blog views', updated: 'Site updated' };
 ---
 <footer class="site-footer">
   <div class="container">
-    <ul class="footer-links">
-      {inner ? (
-        <>
-          <li><a href={`${home}#about`}>{t.about}</a></li>
-          <li><a href={`${home}#experience`}>{t.experience}</a></li>
-          <li><a href={`${home}#skills`}>{t.skills}</a></li>
-          <li><a href={`${home}#certifications`}>{t.certifications}</a></li>
-          <li><a href={blogHref}>{t.blog}</a></li>
-        </>
-      ) : (
-        <>
-          <li><a href="#about">{t.about}</a></li>
-          <li><a href="#blog">{t.blog}</a></li>
-          <li><a href="#experience">{t.experience}</a></li>
-          <li><a href="#skills">{t.skills}</a></li>
-          <li><a href="#certifications">{t.certifications}</a></li>
-          <li><a href={t.allPostsHref}>{t.allPosts}</a></li>
-        </>
-      )}
-      <li><a href="mailto:Khaled_elwakeel@outlook.com">{t.contact}</a></li>
-    </ul>
-    <p class="copyright">{t.copyright}</p>
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="mailto:Khaled_elwakeel@outlook.com">{t.email}</a></li>
+        <li><a href="https://www.linkedin.com/in/khaledmohamedalwakeel/" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/khaledweka" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <p class="copyright">{t.copyright}</p>
+    </div>
+    {/* Home only: main.js fills in both values */}
+    {!inner && (
+      <p class="footer-stats">
+        <span>{t.blogViews} <span id="blog-views-value" aria-busy="true">…</span></span>
+        <span>{t.updated} <span id="repo-pushed-at" aria-busy="true">…</span></span>
+      </p>
+    )}
   </div>
 </footer>

@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { topicIds } from './data/topics';
 
 const blog = defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
@@ -8,6 +9,8 @@ const blog = defineCollection({
         pageTitle: z.string().optional(),
         titleAr: z.string().optional(),
         cardTitle: z.string().optional(),
+        subtitle: z.string().optional(),
+        topics: z.array(z.enum(topicIds)).default([]),
         excerpt: z.string(),
         excerptAr: z.string().optional(),
         order: z.number().optional(),

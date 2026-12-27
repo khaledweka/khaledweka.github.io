@@ -6,6 +6,7 @@ titleAr: 'معمارية التقنية المالية واللوجستيات: �
 excerptAr: 'معمارية مرجعية جاهزة للإنتاج لـ Laravel و Vue و Flutter: الخدمات المصغّرة، والـ DDD، والتنسيق القائم على الأحداث، والسياقات المحدودة، ومخططات قابلة للنشر.'
 date: 2026-03-17
 lang: en
+topics: [architecture, laravel]
 description: 'Production-Grade Reference Architecture for Fintech + Logistics: Laravel, Vue, Flutter. Microservices, DDD, event-driven coordination, and deployable blueprints.'
 raw: true
 ---

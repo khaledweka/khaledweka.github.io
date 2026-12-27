@@ -1,28 +1,23 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Post from '../../layouts/Post.astro';
+import { getAllPosts } from '../../data/posts';
 
 export async function getStaticPaths() {
-    const posts = await getCollection('blog');
-    return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+    const entries = await getCollection('blog');
+    const listed = await getAllPosts(); // newest first, without hidden posts
+    return entries.map((entry) => {
+        const i = listed.findIndex((p) => p.slug === entry.id);
+        return {
+            params: { slug: entry.id },
+            props: { entry, newer: i > 0 ? listed[i - 1] : undefined, older: i >= 0 ? listed[i + 1] : undefined },
+        };
+    });
 }
 
-const rawHtml = import.meta.glob('/src/content/raw/*.html', { query: '?raw', import: 'default', eager: true });
-const rawCss = import.meta.glob('/src/content/raw/*.css', { query: '?raw', import: 'default', eager: true });
-
-const { entry } = Astro.props;
-const { Content } = entry.data.raw ? { Content: null } : await render(entry);
-const dateLabel = entry.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const { entry, newer, older } = Astro.props;
+const Content = entry.data.raw ? undefined : (await render(entry)).Content;
 ---
-<Post
-  title={entry.data.title}
-  pageTitle={entry.data.pageTitle}
-  description={entry.data.description ?? entry.data.excerpt}
-  lang={entry.data.lang === 'ar' ? 'ar' : 'en'}
-  dateLabel={dateLabel}
-  selfPath={`/blog/${entry.id}.html`}
-  raw={entry.data.raw ? rawHtml[`/src/content/raw/${entry.id}.html`] : undefined}
-  rawCss={entry.data.raw ? rawCss[`/src/content/raw/${entry.id}.css`] : undefined}
->
+<Post entry={entry} newer={newer} older={older}>
   {Content && <Content />}
 </Post>

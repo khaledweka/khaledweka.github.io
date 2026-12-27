@@ -1,4 +1,7 @@
 import { getCollection } from 'astro:content';
+import type { Lang } from './format';
+import { getRaw, readingMinutes } from './post-body';
+import type { TopicId } from './topics';
 
 export interface Post {
     slug: string;
@@ -9,35 +12,33 @@ export interface Post {
     excerpt: string;
     excerptAr?: string;
     date: Date;
-    dateLabel: string;
-    lang: 'en' | 'ar' | 'bi';
+    lang: Lang | 'bi';
+    topics: TopicId[];
+    minutes: Record<Lang, number>;
     image?: string;
     imageAlt?: string;
-}
-
-function formatDateLabel(date: Date): string {
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
 // Newest first. Ties on the same date use `order` (ascending).
 export async function getAllPosts(): Promise<Post[]> {
     const entries = await getCollection('blog', ({ data }) => !data.hidden);
 
-    const ranked = entries.map((entry) => ({
-        order: entry.data.order ?? 0,
+    const ranked = entries.map(({ id, body, data }) => ({
+        order: data.order ?? 0,
         post: {
-            slug: entry.id,
-            href: `/blog/${entry.id}.html`,
-            title: entry.data.title,
-            titleAr: entry.data.titleAr,
-            cardTitle: entry.data.cardTitle,
-            excerpt: entry.data.excerpt,
-            excerptAr: entry.data.excerptAr,
-            date: entry.data.date,
-            dateLabel: formatDateLabel(entry.data.date),
-            lang: entry.data.lang,
-            image: entry.data.image,
-            imageAlt: entry.data.imageAlt,
+            slug: id,
+            href: `/blog/${id}.html`,
+            title: data.title,
+            titleAr: data.titleAr,
+            cardTitle: data.cardTitle,
+            excerpt: data.excerpt,
+            excerptAr: data.excerptAr,
+            date: data.date,
+            lang: data.lang,
+            topics: data.topics,
+            minutes: readingMinutes(data.raw ? getRaw(id).html : (body ?? ''), data.lang),
+            image: data.image,
+            imageAlt: data.imageAlt,
         } satisfies Post,
     }));
 

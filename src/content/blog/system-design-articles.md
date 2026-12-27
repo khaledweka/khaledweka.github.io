@@ -6,6 +6,7 @@ excerptAr: 'قراءات أساسية لمهندسي البرمجيات: الم�
 order: 3
 date: 2025-03-17
 lang: en
+topics: [architecture, databases]
 description: '14 Essential System Design Articles for Software Engineers - Khaled Alwakeel. Authentication, caching, databases, distributed systems, and more.'
 ---
 <p>
@@ -70,7 +71,3 @@ description: '14 Essential System Design Articles for Software Engineers - Khale
     <a href="https://lnkd.in/eev_ptWf" target="_blank" rel="noopener">https://lnkd.in/eev_ptWf</a>
   </li>
 </ol>
-
-<p>
-  <a href="index.html">&larr; Back to Blog</a>
-</p>

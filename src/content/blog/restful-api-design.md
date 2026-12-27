@@ -5,6 +5,7 @@ titleAr: 'مبادئ تصميم واجهات RESTful'
 excerptAr: 'أفضل الممارسات لبناء واجهات برمجية متسقة وقابلة للصيانة: الأسماء بدل الأفعال، ورموز الحالة، والإصدارات، والتقسيم إلى صفحات.'
 date: 2025-03-15
 lang: en
+topics: [architecture]
 description: 'RESTful API Design Principles - Khaled Alwakeel. Best practices for building consistent, maintainable APIs.'
 ---
 <p>
@@ -29,8 +30,4 @@ description: 'RESTful API Design Principles - Khaled Alwakeel. Best practices fo
 <h2>Pagination and Filtering</h2>
 <p>
   For list endpoints, support pagination (e.g., <code>?page=1&per_page=20</code>) and filtering. Avoid returning unbounded lists—it's a performance and security risk.
-</p>
-
-<p>
-  <a href="index.html">&larr; Back to Blog</a>
 </p>

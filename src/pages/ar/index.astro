@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostEntry from '../../components/PostEntry.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
+import ProfileStats from '../../components/ProfileStats.astro';
 import { getAllPosts } from '../../data/posts';
 
 const posts = await getAllPosts();
@@ -10,80 +12,41 @@ const posts = await getAllPosts();
   description="خالد الوكيل — قائد تقني ومهندس برمجيات أول بخبرة تتجاوز 12 عامًا. تطوير الواجهات الخلفية، PHP، Laravel، Node.js."
   lang="ar"
   langRedirect
-  enPath="/index.html"
-  arPath="/ar/index.html"
+  enPath="/"
+  arPath="/ar/"
 >
-      <section class="hero container animate-in">
-        <div class="hero-layout">
-          <div class="hero-photo-wrap">
-            <div class="hero-photo-fallback animate-in-delay-1">KA</div>
-          </div>
-          <div class="hero-text">
-            <h1 class="hero-title animate-in-delay-2">خالد الوكيل</h1>
-            <p class="hero-subtitle animate-in-delay-3">قائد تقني ومهندس برمجيات أول</p>
-            <p class="hero-tagline animate-in-delay-4">أكثر من 12 عامًا في بناء أنظمة قابلة للتوسع، وربط التنفيذ التقني بأهداف العمل.</p>
-          </div>
-        </div>
+      <section id="about" class="intro container">
+        <h1 class="visually-hidden">خالد الوكيل</h1>
+        <p class="intro-role">قائد تقني ومهندس برمجيات أول</p>
+        <p class="intro-tagline">أكثر من 12 عامًا في بناء أنظمة قابلة للتوسع، وربط التنفيذ التقني بأهداف العمل.</p>
+        <ul class="contact-list">
+          <li>مصر</li>
+          <li><a href="tel:+201096828959" dir="ltr">+201096828959</a></li>
+          <li><a href="mailto:Khaled_elwakeel@outlook.com">Khaled_elwakeel@outlook.com</a></li>
+          <SocialLinks lang="ar" />
+        </ul>
+        <ProfileStats lang="ar" articles={posts.length} />
       </section>
 
-      <section class="site-stats-bar reveal-on-scroll" aria-label="إحصائيات الموقع">
-        <div class="container site-stats-inner">
-          <div class="site-stat" id="visitor-counter">
-            <span class="site-stat-label">مشاهدات الصفحة</span>
-            <span class="visitor-counter-value site-stat-value site-stat-value--pill" aria-busy="true">…</span>
-          </div>
-          <div class="site-stat">
-            <span class="site-stat-label">مشاهدات المدونة</span>
-            <span class="site-stat-value site-stat-value--pill" id="blog-views-value" aria-busy="true">…</span>
-          </div>
-          <div class="site-stat">
-            <span class="site-stat-label">عدد المقالات</span>
-            <a class="site-stat-value site-stat-link" href="/ar/blog/index.html">{posts.length}</a>
-          </div>
-          <div class="site-stat">
-            <span class="site-stat-label">سنوات الخبرة</span>
-            <span class="site-stat-value">+12 سنة</span>
-          </div>
-        
-          <div class="site-stat">
-            <span class="site-stat-label">آخر تحديث</span>
-            <span class="site-stat-value" id="repo-pushed-at" aria-busy="true">…</span>
-          </div>
-        </div>
-      </section>
-
-      <section id="about" class="section reveal-on-scroll">
+      <section id="blog" class="section">
         <div class="container">
-          <h2 class="section-title">نبذة</h2>
-          <div class="section-content">
-            <p class="about-text">
-              قائد تقني ومهندس برمجيات أول بخبرة تتجاوز 12 عامًا في قطاع التقنية. سجل حافل في توظيف الخبرة التقنية ومهارات القيادة لإنجاز المشاريع المعقدة وتمكين فرق هندسية عالية الأداء. أجيد سد الفجوة بين التنفيذ التقني وأهداف العمل التجارية، مع روح تعاونية ومهارات قوية في إدارة المشاريع داخل بيئات سريعة الإيقاع.
-            </p>
-            <ul class="contact-list">
-              <li>📍 مصر</li>
-              <li><a href="tel:+201096828959">+201096828959</a></li>
-              <li><a href="mailto:Khaled_elwakeel@outlook.com">Khaled_elwakeel@outlook.com</a></li>
-            </ul>
+          <div class="page-head">
+            <h2 class="section-title">المدونة</h2>
+            <p><a href="/ar/blog/index.html">كل المقالات ({posts.length})</a></p>
           </div>
-        </div>
-      </section>
-
-      <section id="blog" class="section reveal-on-scroll">
-        <div class="container">
-          <h2 class="section-title">المدونة</h2>
-          <p class="blog-intro">رؤى تقنية، وتطوير الواجهات الخلفية، وملاحظات في هندسة البرمجيات.</p>
-          <ul class="post-list post-list-home">
-            {posts.map((post) => <PostCard post={post} locale="ar" />)}
+          <PostEntry post={posts[0]} locale="ar" variant="lead" headingLevel={3} />
+          <ul class="entry-grid entry-grid--wide">
+            {posts.slice(1, 5).map((post) => <PostEntry post={post} locale="ar" variant="card" headingLevel={3} />)}
           </ul>
-          <p class="blog-view-all">
-            <a href="/ar/blog/index.html">عرض كل المقالات ←</a>
-          </p>
         </div>
       </section>
 
-      <section id="experience" class="section reveal-on-scroll">
+      <section id="experience" class="section">
         <div class="container">
           <h2 class="section-title">الخبرات</h2>
+          <p class="about-text">
+            قائد تقني ومهندس برمجيات أول بخبرة تتجاوز 12 عامًا في قطاع التقنية. سجل حافل في توظيف الخبرة التقنية ومهارات القيادة لإنجاز المشاريع المعقدة وتمكين فرق هندسية عالية الأداء. أجيد سد الفجوة بين التنفيذ التقني وأهداف العمل التجارية، مع روح تعاونية ومهارات قوية في إدارة المشاريع داخل بيئات سريعة الإيقاع.
+          </p>
           <div class="timeline">
             <article class="timeline-item">
               <div class="exp-header">
@@ -185,7 +148,7 @@ const posts = await getAllPosts();
                 <span class="exp-date">يناير 2016 – سبتمبر 2016</span>
               </div>
               <p class="exp-role">مطور PHP</p>
-              <p class="exp-location">جدة</p>
+              <p class="exp-location">جدة، السعودية</p>
               <ul class="exp-bullets">
                 <li>قيادة مبادرات التحول الرقمي في الشركة.</li>
                 <li>قيادة تحديث الأنظمة القديمة الداخلية وتسليم مواقع عملاء مطوّرة.</li>
@@ -206,7 +169,7 @@ const posts = await getAllPosts();
         </div>
       </section>
 
-      <section id="skills" class="section reveal-on-scroll">
+      <section id="skills" class="section">
         <div class="container">
           <h2 class="section-title">المهارات التقنية</h2>
           <div class="skills-grid">
@@ -292,113 +255,94 @@ const posts = await getAllPosts();
         </div>
       </section>
 
-      <section id="certifications" class="section reveal-on-scroll">
+      <section id="certifications" class="section">
         <div class="container">
           <h2 class="section-title">الشهادات</h2>
           <div class="cert-grid">
             <article class="cert-card" data-issuer="linux">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-linux" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">LFD125: Security for Software Development Managers</h3>
                   <p class="cert-issuer">The Linux Foundation</p>
                 </div>
               </div>
-              <p class="cert-meta">صدرت في ديسمبر 2015</p>
+              <p class="cert-meta">صدرت في ديسمبر 2025</p>
               <span class="cert-skills">المهارات: Secure SDLC</span>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="linux">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-linux" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">LFEL1012: Secure AI/ML-Driven Software Development</h3>
                   <p class="cert-issuer">The Linux Foundation</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في نوفمبر 2024</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="ibm">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-ibm" aria-hidden="true">IBM</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Generative AI for Software Developers</h3>
                   <p class="cert-issuer">IBM</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في ديسمبر 2024 · رقم الشهادة XC7HNA7IKSIO</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="hackerrank">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-hackerrank" aria-hidden="true">H</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Software Engineer Certificate</h3>
                   <p class="cert-issuer">HackerRank</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في أغسطس 2024 · رقم الشهادة 77ef5a254dc0</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="opswat">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-opswat" aria-hidden="true">O</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">OPSWAT Introduction to Critical Infrastructure Protection (ICIP)</h3>
                   <p class="cert-issuer">OPSWAT</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في مايو 2024 · انتهت في مايو 2025</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="ibm">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-ibm" aria-hidden="true">IBM</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Cybersecurity Fundamentals</h3>
                   <p class="cert-issuer">IBM</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في مايو 2024</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="cisco">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-cisco" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">English for IT 1</h3>
                   <p class="cert-issuer">Cisco</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في فبراير 2024</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="cisco">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-cisco" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Endpoint Security</h3>
                   <p class="cert-issuer">Cisco</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في فبراير 2024</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="linux">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-linux" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">LFC112: Creating Effective Documentation for Developers</h3>
                   <p class="cert-issuer">The Linux Foundation</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في ديسمبر 2023</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="coursera">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-coursera" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Leading Teams: Developing as a Leader</h3>
                   <p class="cert-issuer">University of Illinois Urbana-Champaign | Coursera</p>
@@ -406,11 +350,9 @@ const posts = await getAllPosts();
               </div>
               <p class="cert-meta">صدرت في أكتوبر 2023 · رقم الشهادة 2e8fa4a5b4378224e77438f2098fdb9d</p>
               <span class="cert-skills">المهارات: Leadership Development</span>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="linux">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-linux" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">LFD121: Developing Secure Software</h3>
                   <p class="cert-issuer">The Linux Foundation</p>
@@ -418,106 +360,87 @@ const posts = await getAllPosts();
               </div>
               <p class="cert-meta">صدرت في أكتوبر 2023 · انتهت في أكتوبر 2025</p>
               <span class="cert-skills">المهارات: Software Development, Secure SDLC</span>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="udacity">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-udacity" aria-hidden="true">U</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Data Analyst Track</h3>
                   <p class="cert-issuer">Udacity</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في فبراير 2018</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Exam 486: Developing ASP.NET MVC Web Applications</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2015</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Exam 487: Developing Microsoft Azure and Web Services</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2015</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="ibm">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-ibm" aria-hidden="true">IBM</span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">Data Science Foundations - Level 1</h3>
                   <p class="cert-issuer">IBM</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في يناير 2017 · رقم الشهادة Data Science Foundations</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">MCSD: App Builder — Certified 2016</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2016</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">MCSA: Web Applications</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2016</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">MCSD: Web Applications</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2015 · انتهت في سبتمبر 2017 · رقم الشهادة F407-0603</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">MS: Programming in HTML5 with JavaScript and CSS3</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2015 · رقم الشهادة F401-2229</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
             <article class="cert-card" data-issuer="microsoft">
               <div class="cert-card-header">
-                <span class="cert-badge cert-badge-microsoft" aria-hidden="true"></span>
                 <div class="cert-card-title-wrap">
                   <h3 class="cert-name">MCPS: Microsoft Certified Professional</h3>
                   <p class="cert-issuer">Microsoft</p>
                 </div>
               </div>
               <p class="cert-meta">صدرت في سبتمبر 2015 · رقم الشهادة F401-2224</p>
-              <a href="https://www.linkedin.com/in/khaledmohamedalwakeel/details/certifications/" target="_blank" rel="noopener" class="cert-show-btn">عرض الشهادة <span class="cert-btn-icon" aria-hidden="true">↗</span></a>
             </article>
           </div>
           <p class="cert-footer-link">

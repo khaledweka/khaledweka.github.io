@@ -6,6 +6,7 @@ titleAr: 'مشكلة الصف الشبح: Laravel Octane مع Swoole في Kubern
 excerptAr: 'كيف تُبقي اتصالات Swoole الدائمة معاملات وهمية حيّة فتضيع عمليات INSERT بصمت، مع حلول عملية وآمنة للإنتاج.'
 date: 2026-04-14
 lang: en
+topics: [laravel, databases, reliability]
 description: 'How persistent database connections in Swoole workers can create phantom transactions that silently eat your INSERT operations — and practical fixes for production Laravel Octane deployments.'
 raw: true
 ---

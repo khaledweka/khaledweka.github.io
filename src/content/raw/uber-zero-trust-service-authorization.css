@@ -1,12 +1,3 @@
-.container .post-content {
-  max-width: min(100%, 860px);
-}
-
-.post-header .post-title[dir="rtl"] {
-  direction: rtl;
-  text-align: right;
-}
-
 .compare-table {
   width: 100%;
   border-collapse: collapse;
@@ -32,30 +23,21 @@
 }
 
 .authz-viz {
-  --deny: #f85149;
-  --deny-dim: rgba(248, 81, 73, 0.16);
-  --warn: #d29922;
-  --warn-dim: rgba(210, 153, 34, 0.16);
+  --deny: var(--color-danger);
+  --deny-dim: var(--color-danger-dim);
+  --warn: var(--color-warning);
+  --warn-dim: var(--color-warning-dim);
   margin: 1.75rem 0 2rem;
   padding: 1.1rem 1rem 1.2rem;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-}
-
-[data-theme="light"] .authz-viz {
-  --deny: #cf222e;
-  --deny-dim: rgba(207, 34, 46, 0.1);
-  --warn: #9a6700;
-  --warn-dim: rgba(154, 103, 0, 0.12);
+  border-radius: 0;
 }
 
 .authz-viz-kicker {
   margin: 0 0 0.85rem !important;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-accent);
 }
 
@@ -76,13 +58,13 @@
   padding: 0.9rem 0.85rem;
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 0;
   text-align: center;
 }
 
 .authz-stat-value {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-size: clamp(1.15rem, 3vw, 1.55rem);
   font-weight: 700;
   color: var(--color-accent);
@@ -106,7 +88,7 @@
 
 .authz-card {
   padding: 0.9rem 0.95rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -153,16 +135,16 @@
   padding: 0.85rem 0.9rem;
   background: var(--color-bg-muted);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .authz-step-num {
   width: 1.85rem;
   height: 1.85rem;
-  border-radius: 50%;
+  border-radius: 0;
   display: grid;
   place-items: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
   background: var(--color-accent-dim);
@@ -196,7 +178,7 @@
   min-height: 5.4rem;
   padding: 0.65rem 0.5rem;
   text-align: center;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   font-size: 0.8rem;
@@ -225,7 +207,7 @@
 
 .authz-outcome {
   padding: 0.7rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 0.88rem;
 }
 
@@ -264,14 +246,14 @@
 
 .authz-bar-track {
   height: 0.7rem;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--color-bg-muted);
   overflow: hidden;
 }
 
 .authz-bar-fill {
   height: 100%;
-  border-radius: inherit;
+  border-radius: 0;
 }
 
 .authz-bar-fill--hot {
@@ -303,7 +285,7 @@
 .authz-tick {
   padding: 0.75rem 0.6rem;
   text-align: center;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -334,7 +316,7 @@
 
 .authz-zone {
   padding: 0.8rem 0.65rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   text-align: center;
@@ -369,7 +351,7 @@
 
 .authz-lane {
   padding: 0.85rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -402,7 +384,7 @@
 .authz-loop-item {
   position: relative;
   padding: 0.85rem 0.7rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
   text-align: center;
@@ -432,13 +414,13 @@
   padding: 0.85rem 1rem;
   border-inline-start: 3px solid var(--color-accent);
   background: var(--color-accent-dim);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0;
   font-size: 0.92rem;
   color: var(--color-text-muted);
 }
 
 [dir="rtl"] .authz-source {
-  border-radius: 8px 0 0 8px;
+  border-radius: 0;
 }
 
 .post-lang-panel[hidden] .authz-viz,
@@ -456,7 +438,7 @@
 
 .authz-pattern {
   padding: 0.9rem;
-  border-radius: 10px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-muted);
 }
@@ -480,11 +462,11 @@
 
 .authz-fan-node {
   padding: 0.28rem 0.55rem;
-  border-radius: 6px;
+  border-radius: 0;
   border: 1px solid var(--color-border);
   background: var(--color-bg-elevated);
   font-size: 0.75rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
 }
 
 .authz-fan-node--hub {
@@ -509,14 +491,14 @@
 .authz-svg {
   display: block;
   width: 100%;
-  min-width: 720px;
+  min-width: 640px;
   height: auto;
   direction: ltr;
 }
 
 .authz-svg text {
   fill: var(--color-text);
-  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', sans-serif;
+  font-family: var(--font-body);
 }
 
 .authz-svg .muted {
@@ -548,12 +530,12 @@
   padding: 1rem 1rem 0.35rem;
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .vocab h2 {
   margin: 0 0 0.45rem;
-  font-size: 1.1rem;
+  font-size: 1.9rem;
 }
 
 .vocab-intro {
@@ -575,12 +557,12 @@
 }
 
 .vocab-list > div {
-  scroll-margin-top: calc(var(--header-h) + 1rem);
+  scroll-margin-top: 1rem;
 }
 
 .vocab-list dt {
   margin: 0;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--color-accent);
@@ -612,7 +594,7 @@
   color: var(--color-accent);
 }
 
-@media (max-width: 760px) {
+@container (max-width: 600px) {
   .vocab-list > div {
     grid-template-columns: 1fr;
     gap: 0.2rem;

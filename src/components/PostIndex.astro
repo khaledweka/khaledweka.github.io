@@ -1,0 +1,58 @@
+---
+import PostEntry from './PostEntry.astro';
+import type { Lang } from '../data/format';
+import { getAllPosts } from '../data/posts';
+import { topicIds, topics } from '../data/topics';
+
+interface Props {
+    locale: Lang;
+}
+
+const { locale } = Astro.props;
+const posts = await getAllPosts();
+
+// The newest 7 get the large layout: 1 lead + 6 in the grid. The rest are rows by year.
+const [lead, ...others] = posts;
+const cards = others.slice(0, 6);
+const older = others.slice(6);
+const years = [...new Set(older.map((p) => p.date.getUTCFullYear()))];
+
+const usedTopics = topicIds.filter((id) => posts.some((p) => p.topics.includes(id)));
+
+const t = locale === 'ar'
+    ? { title: 'المدونة', intro: 'رؤى تقنية، وتطوير الواجهات الخلفية، وملاحظات في هندسة البرمجيات.', topic: 'تصفية حسب الموضوع', lang: 'تصفية حسب اللغة', all: 'الكل', status: 'المعروض: {n} من {total}', empty: 'لا توجد مقالات بهذه الاختيارات.' }
+    : { title: 'Blog', intro: 'Technical insights, backend development, and software engineering notes.', topic: 'Filter by topic', lang: 'Filter by language', all: 'All', status: 'Showing {n} of {total}', empty: 'No posts match these filters.' };
+---
+<div class="container">
+  <div class="page-head pt-3">
+    <h1 class="page-title">{t.title}</h1>
+    <p>{t.intro}</p>
+  </div>
+
+  <PostEntry post={lead} locale={locale} variant="lead" headingLevel={2} />
+
+  <div class="filters" data-post-filter hidden>
+    <div role="group" aria-label={t.topic}>
+      <button type="button" data-key="topic" data-value="" aria-pressed="true">{t.all}</button>
+      {usedTopics.map((id) => <button type="button" data-key="topic" data-value={id} aria-pressed="false">{topics[id][locale]}</button>)}
+    </div>
+    <div role="group" aria-label={t.lang}>
+      <button type="button" data-key="lang" data-value="en" aria-pressed="false" lang="en">English</button>
+      <button type="button" data-key="lang" data-value="ar" aria-pressed="false" lang="ar">العربية</button>
+    </div>
+    <p class="filter-status" role="status" data-status={t.status} data-empty={t.empty}></p>
+  </div>
+
+  <ul class="entry-grid" data-entry-group>
+    {cards.map((post) => <PostEntry post={post} locale={locale} variant="card" headingLevel={2} />)}
+  </ul>
+
+  {years.map((year) => (
+    <section class="year-group" data-entry-group>
+      <h2>{year}</h2>
+      <ul class="entry-rows">
+        {older.filter((p) => p.date.getUTCFullYear() === year).map((post) => <PostEntry post={post} locale={locale} variant="row" headingLevel={3} />)}
+      </ul>
+    </section>
+  ))}
+</div>

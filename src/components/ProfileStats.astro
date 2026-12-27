@@ -1,0 +1,45 @@
+---
+interface Props {
+    lang: 'en' | 'ar';
+    articles: number;
+}
+
+const { lang, articles } = Astro.props;
+const t = lang === 'ar'
+    ? { views: 'مشاهدات الصفحة', followers: 'متابعو GitHub', repos: 'المستودعات', articles: 'المقالات', follow: 'تابعني على X', blog: '/ar/blog/index.html' }
+    : { views: 'Page views', followers: 'GitHub followers', repos: 'Repositories', articles: 'Articles', follow: 'Follow on X', blog: '/blog/index.html' };
+---
+<ul class="profile-stats">
+  {/* main.js fills the hidden badges and shows each one once its number arrives.
+      It counts a home page view whenever #page-views-badge exists. */}
+  <li id="page-views-badge" hidden>
+    <span class="profile-stat">
+      <span class="profile-stat-label">{t.views}</span>
+      <span class="profile-stat-value"></span>
+    </span>
+  </li>
+  <li id="followers-badge" hidden>
+    <a class="profile-stat" href="https://github.com/khaledweka?tab=followers" target="_blank" rel="noopener">
+      <span class="profile-stat-label">{t.followers}</span>
+      <span class="profile-stat-value"></span>
+    </a>
+  </li>
+  <li id="repositories-badge" hidden>
+    <a class="profile-stat" href="https://github.com/khaledweka?tab=repositories" target="_blank" rel="noopener">
+      <span class="profile-stat-label">{t.repos}</span>
+      <span class="profile-stat-value"></span>
+    </a>
+  </li>
+  <li>
+    <a class="profile-stat" href={t.blog}>
+      <span class="profile-stat-label">{t.articles}</span>
+      <span class="profile-stat-value">{articles}</span>
+    </a>
+  </li>
+  <li>
+    <a class="profile-stat" href="https://x.com/WakeelKhaled" target="_blank" rel="noopener">
+      <span class="profile-stat-label"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
+      <span class="profile-stat-value">{t.follow}</span>
+    </a>
+  </li>
+</ul>

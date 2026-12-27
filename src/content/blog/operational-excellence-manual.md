@@ -7,6 +7,7 @@ excerptAr: 'دليل للانتقال من الفوضى إلى التميّز ا
 order: 2
 date: 2025-03-17
 lang: en
+topics: [teams]
 description: 'The Operational Excellence Manual: From Chaos to Scalable Engineering - Khaled Alwakeel. Requirements engineering, systematic lifecycle, blameless culture, and DORA metrics.'
 raw: true
 ---

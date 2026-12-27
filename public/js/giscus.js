@@ -11,7 +11,7 @@
   var CATEGORY_ID = 'DIC_kwDORnNbns4C5_B5';
 
   function giscusTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'noborder_light' : 'transparent_dark';
   }
 
   /** Match the comment UI to the page language */
@@ -41,7 +41,14 @@
     s.setAttribute('data-repo-id', REPO_ID);
     s.setAttribute('data-category', CATEGORY);
     s.setAttribute('data-category-id', CATEGORY_ID);
-    s.setAttribute('data-mapping', 'pathname');
+    // "/blog/" and "/blog/index.html" are one page: keep them on one thread
+    var path = window.location.pathname;
+    if (path.length > 1 && path.slice(-1) === '/') {
+      s.setAttribute('data-mapping', 'specific');
+      s.setAttribute('data-term', path.slice(1) + 'index');
+    } else {
+      s.setAttribute('data-mapping', 'pathname');
+    }
     s.setAttribute('data-strict', '0');
     s.setAttribute('data-reactions-enabled', '1');
     s.setAttribute('data-emit-metadata', '0');

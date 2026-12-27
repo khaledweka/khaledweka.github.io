@@ -20,25 +20,22 @@
   const COUNT_NS = 'khaledalwakeel-github-io';
   const COUNT_KEY_HOMEPAGE = 'homepage';
   const COUNT_KEY_BLOG_VIEWS = 'blog-views-total';
-
-  /**
-   * Get initial theme: stored preference, or system preference, or dark default
-   */
-  function getInitialTheme() {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === THEME_DARK || stored === THEME_LIGHT) return stored;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      return THEME_LIGHT;
-    }
-    return THEME_DARK;
-  }
+  /** Follower and repository counts are kept in localStorage: GitHub allows 60 requests/hour per IP */
+  const GITHUB_USER_CACHE_KEY = 'github-user';
+  const GITHUB_USER_CACHE_MS = 60 * 60 * 1000;
+  // Only the live host may increment counters. Add a custom domain here if one is set up.
+  const IS_LIVE = ['khaledweka.github.io'].includes(window.location.hostname);
 
   /**
    * Apply theme to document
    */
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem(THEME_KEY, theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (e) {
+      /* private mode — theme still applies for this page */
+    }
   }
 
   /**
@@ -48,14 +45,6 @@
     const current = document.documentElement.getAttribute('data-theme') || THEME_DARK;
     const next = current === THEME_DARK ? THEME_LIGHT : THEME_DARK;
     applyTheme(next);
-  }
-
-  /**
-   * Initialize theme on load
-   */
-  function initTheme() {
-    const theme = getInitialTheme();
-    applyTheme(theme);
   }
 
   /**
@@ -115,149 +104,135 @@
   }
 
   /**
-   * Smooth scroll for anchor links (native scroll-behavior handles most cases,
-   * but we ensure hash links scroll smoothly)
-   */
-  function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-      const href = anchor.getAttribute('href');
-      if (href === '#') return;
-      anchor.addEventListener('click', function (e) {
-        const target = document.querySelector(href);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      });
-    });
-  }
-
-  /**
-   * Scroll-triggered reveal animations
-   */
-  function initRevealOnScroll() {
-    const elements = document.querySelectorAll('.reveal-on-scroll');
-    if (!elements.length) return;
-
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-          }
-        });
-      },
-      { rootMargin: '0px 0px -80px 0px', threshold: 0 }
-    );
-
-    elements.forEach(function (el) {
-      observer.observe(el);
-    });
-  }
-
-  /**
    * Bilingual post language tabs (AR / EN)
    */
   function initPostLangTabs() {
     const root = document.querySelector('[data-post-lang-tabs]');
     if (!root) return;
 
-    const tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
-    if (tabs.length < 2) return;
-
-    const panels = tabs.map(function (tab) {
-      const id = tab.getAttribute('aria-controls');
-      return id ? document.getElementById(id) : null;
-    });
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    if (tabs.length < 2 || panels.some((p) => !p)) return;
 
     function selectTab(index, updateHash) {
-      if (index < 0 || index >= tabs.length) return;
-
       tabs.forEach(function (tab, i) {
         const selected = i === index;
-        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.setAttribute('aria-selected', String(selected));
         tab.setAttribute('tabindex', selected ? '0' : '-1');
-        if (panels[i]) {
-          if (selected) {
-            panels[i].removeAttribute('hidden');
-          } else {
-            panels[i].setAttribute('hidden', '');
-          }
-        }
+        panels[i].hidden = !selected;
       });
+      // Show the contents list of the visible language
+      document.querySelectorAll('[data-toc-for]').forEach(function (nav) {
+        nav.hidden = nav.dataset.tocFor !== panels[index].id;
+      });
+      if (updateHash) history.replaceState(null, '', '#' + panels[index].id);
+    }
 
-      if (updateHash && panels[index] && panels[index].id) {
-        try {
-          history.replaceState(null, '', '#' + panels[index].id);
-        } catch (e) {
-          /* ignore */
-        }
+    function hashTarget() {
+      try {
+        return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+      } catch (e) {
+        return null; // malformed hash
       }
     }
 
-    function indexFromHash() {
-      const h = window.location.hash.slice(1);
-      if (h === 'section-en' || h.indexOf('vocab-en') === 0) return 1;
-      if (h === 'section-ar' || h.indexOf('vocab-ar') === 0) return 0;
-      return null;
+    /** A link to anything inside a panel opens that panel. Returns false if the hash points elsewhere. */
+    function openFromHash() {
+      const target = hashTarget();
+      const index = target ? panels.findIndex((p) => p.contains(target)) : -1;
+      if (index < 0) return false;
+      selectTab(index, false);
+      if (target !== panels[index]) target.scrollIntoView();
+      return true;
     }
 
-    function revealHashTarget() {
-      const id = window.location.hash.slice(1);
-      if (!id || id === 'section-en' || id === 'section-ar') return;
-      const target = document.getElementById(id);
-      if (target) target.scrollIntoView();
+    /** Same rule as the language redirect in Base.astro: saved choice, then browser languages. */
+    function readerLang() {
+      let stored = null;
+      try {
+        stored = localStorage.getItem(LANG_KEY);
+      } catch (e) {
+        /* storage blocked */
+      }
+      if (stored === LANG_AR || stored === LANG_EN) return stored;
+      const langs = navigator.languages || [navigator.language || ''];
+      return langs.some((l) => /^ar\b/i.test(l || '')) ? LANG_AR : LANG_EN;
     }
 
-    const fromHash = indexFromHash();
-    if (fromHash !== null) {
-      selectTab(fromHash, false);
-      revealHashTarget();
+    if (!openFromHash()) {
+      const lang = readerLang();
+      const index = panels.findIndex((p) => p.lang === lang);
+      if (index >= 0) selectTab(index, false);
     }
 
     tabs.forEach(function (tab, index) {
-      tab.addEventListener('click', function () {
-        selectTab(index, true);
-      });
+      tab.addEventListener('click', function () { selectTab(index, true); });
     });
 
     const tablist = root.querySelector('[role="tablist"]');
     if (tablist) {
       tablist.addEventListener('keydown', function (e) {
-        const current = tabs.findIndex(function (t) {
-          return t.getAttribute('aria-selected') === 'true';
-        });
-        if (current < 0) return;
-
-        let next = current;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          if (e.key === 'ArrowRight') {
-            next = (current + 1) % tabs.length;
-          } else {
-            next = (current - 1 + tabs.length) % tabs.length;
-          }
-          selectTab(next, true);
-          tabs[next].focus();
-        } else if (e.key === 'Home') {
-          e.preventDefault();
-          selectTab(0, true);
-          tabs[0].focus();
-        } else if (e.key === 'End') {
-          e.preventDefault();
-          selectTab(tabs.length - 1, true);
-          tabs[tabs.length - 1].focus();
-        }
+        const current = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+        const next = {
+          ArrowRight: (current + 1) % tabs.length,
+          ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        selectTab(next, true);
+        tabs[next].focus();
       });
     }
 
-    window.addEventListener('hashchange', function () {
-      const idx = indexFromHash();
-      if (idx !== null) {
-        selectTab(idx, false);
-        revealHashTarget();
-      }
+    window.addEventListener('hashchange', openFromHash);
+  }
+
+  /**
+   * Contents list: open beside the article on wide screens, collapsed above it on narrow ones.
+   */
+  function initToc() {
+    const box = document.querySelector('.post-toc');
+    if (!box) return;
+
+    // Must match the .post-layout--toc breakpoint in styles.css
+    const wide = window.matchMedia('(min-width: 900px)');
+    function sync() { box.open = wide.matches; }
+    sync();
+    wide.addEventListener('change', sync);
+
+    const links = Array.from(box.querySelectorAll('a[href^="#"]'));
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('a') && !wide.matches) box.open = false;
     });
+
+    const pairs = links.map(function (a) {
+      return { link: a, heading: document.getElementById(a.getAttribute('href').slice(1)) };
+    }).filter(function (p) { return p.heading; });
+
+    // Mark the last heading above the top third of the screen. Headings in the hidden language have no box.
+    function markCurrent() {
+      const line = window.innerHeight * 0.3;
+      let current = null;
+      pairs.forEach(function (p) {
+        if (p.heading.getClientRects().length && p.heading.getBoundingClientRect().top <= line) current = p.link;
+      });
+      links.forEach(function (a) {
+        if (a === current) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    let queued = false;
+    function queueMark() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; markCurrent(); });
+    }
+    window.addEventListener('scroll', queueMark, { passive: true });
+    window.addEventListener('resize', queueMark);
+    document.querySelectorAll('[role="tab"]').forEach(function (tab) { tab.addEventListener('click', queueMark); });
+    markCurrent();
   }
 
   /**
@@ -336,98 +311,51 @@
   }
 
   /**
-   * Blog post share buttons
+   * Copy-link button. The other share links are plain links built by Post.astro.
    */
   function initBlogShare() {
-    const shareEl = document.querySelector('.post-share');
-    if (!shareEl) return;
+    const btn = document.querySelector('.post-share-copy');
+    if (!btn || !navigator.clipboard) return;
+    const label = btn.getAttribute('aria-label');
 
-    const url = window.location.href;
-    const title = document.querySelector('.post-title')?.textContent || document.title;
-
-    const twitterBtn = shareEl.querySelector('.post-share-twitter');
-    const linkedinBtn = shareEl.querySelector('.post-share-linkedin');
-    const copyBtn = shareEl.querySelector('.post-share-copy');
-
-    if (twitterBtn) {
-      twitterBtn.href = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(title);
-      twitterBtn.target = '_blank';
-      twitterBtn.rel = 'noopener';
+    function setLabel(text) {
+      btn.setAttribute('aria-label', text);
+      btn.setAttribute('title', text);
     }
-
-    if (linkedinBtn) {
-      linkedinBtn.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url);
-      linkedinBtn.target = '_blank';
-      linkedinBtn.rel = 'noopener';
-    }
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        navigator.clipboard.writeText(url).then(function () {
-          copyBtn.classList.add('copied');
-          copyBtn.setAttribute('aria-label', 'Link copied!');
-          copyBtn.setAttribute('title', 'Link copied!');
-          setTimeout(function () {
-            copyBtn.classList.remove('copied');
-            copyBtn.setAttribute('aria-label', 'Copy link');
-            copyBtn.setAttribute('title', 'Copy link');
-          }, 2000);
-        });
-      });
-    }
-  }
-
-  /**
-   * Update nav active state on scroll (optional enhancement)
-   */
-  function initNavHighlight() {
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-
-    if (!sections.length || !navLinks.length) return;
-
-    function updateActive() {
-      const scrollY = window.scrollY;
-      let current = null;
-
-      sections.forEach(function (section) {
-        const top = section.offsetTop - 100;
-        const height = section.offsetHeight;
-        if (scrollY >= top && scrollY < top + height) {
-          current = section.getAttribute('id');
-        }
-      });
-
-      navLinks.forEach(function (link) {
-        const href = link.getAttribute('href');
-        if (href && href.startsWith('#') && href.slice(1) === current) {
-          link.setAttribute('aria-current', 'page');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-    }
-
-    window.addEventListener('scroll', function () {
-      requestAnimationFrame(updateActive);
+    btn.addEventListener('click', function () {
+      navigator.clipboard.writeText(btn.dataset.url).then(function () {
+        btn.classList.add('copied');
+        setLabel(btn.dataset.copied);
+        setTimeout(function () {
+          btn.classList.remove('copied');
+          setLabel(label);
+        }, 2000);
+      }).catch(function () { /* permission denied: leave the button as it was */ });
     });
-    updateActive();
   }
 
   /**
-   * Homepage page-view counter (Abacus — static-site friendly, no backend).
+   * Put a number in a home page badge and show it. Without a valid number the badge stays hidden.
+   */
+  function showBadge(id, value) {
+    const badge = document.getElementById(id);
+    const number = parseInt(value, 10);
+    if (!badge || Number.isNaN(number)) return;
+    // Latin digits in both languages, like the article count built into the page
+    badge.querySelector('.profile-stat-value').textContent = number.toLocaleString('en');
+    badge.hidden = false;
+  }
+
+  /**
+   * Homepage page-view badge (Abacus — static-site friendly, no backend).
    * Increments once per full page load; not unique visitors.
    */
   function initVisitorCounter() {
-    var wrap = document.getElementById('visitor-counter');
-    if (!wrap) return;
+    if (!document.getElementById('page-views-badge')) return;
 
-    var valueEl = wrap.querySelector('.visitor-counter-value');
-    if (!valueEl) return;
-
-    var url =
+    const url =
       COUNT_API_BASE +
-      '/hit/' +
+      (IS_LIVE ? '/hit/' : '/get/') +
       encodeURIComponent(COUNT_NS) +
       '/' +
       encodeURIComponent(COUNT_KEY_HOMEPAGE);
@@ -437,19 +365,48 @@
         if (!res.ok) throw new Error('bad status');
         return res.json();
       })
+      .then(function (data) { showBadge('page-views-badge', data.value); })
+      .catch(function () { /* the badge stays hidden */ });
+  }
+
+  /**
+   * Homepage GitHub badges: followers and public repositories, from one request.
+   */
+  function initGithubUserStats() {
+    if (!document.getElementById('followers-badge')) return;
+
+    function show(user) {
+      showBadge('followers-badge', user.followers);
+      showBadge('repositories-badge', user.repos);
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(GITHUB_USER_CACHE_KEY));
+      if (saved && Math.abs(Date.now() - saved.at) < GITHUB_USER_CACHE_MS) {
+        show(saved);
+        return;
+      }
+    } catch (e) {
+      /* storage blocked or unreadable value: ask GitHub */
+    }
+
+    fetch('https://api.github.com/users/' + encodeURIComponent(GITHUB_PAGES_OWNER), {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('bad status');
+        return res.json();
+      })
       .then(function (data) {
-        if (data && typeof data.value !== 'undefined') {
-          valueEl.textContent = Number(data.value).toLocaleString();
-        } else {
-          valueEl.textContent = '—';
+        const user = { followers: data.followers, repos: data.public_repos, at: Date.now() };
+        show(user);
+        try {
+          localStorage.setItem(GITHUB_USER_CACHE_KEY, JSON.stringify(user));
+        } catch (e) {
+          /* storage blocked: ask again on the next load */
         }
       })
-      .catch(function () {
-        valueEl.textContent = '—';
-      })
-      .finally(function () {
-        valueEl.removeAttribute('aria-busy');
-      });
+      .catch(function () { /* the badges stay hidden */ });
   }
 
   function isBlogSectionPath() {
@@ -461,7 +418,7 @@
    * Increment aggregate blog view counter on any /blog/ page load (Abacus hit).
    */
   function initBlogViewsIncrement() {
-    if (!isBlogSectionPath()) return;
+    if (!IS_LIVE || !isBlogSectionPath()) return;
     var url =
       COUNT_API_BASE +
       '/hit/' +
@@ -508,13 +465,11 @@
   }
 
   /**
-   * GitHub repo: last push, stars, forks (single request). Unauthenticated: 60 req/hr per IP.
+   * GitHub repo: last push.
    */
   function initGithubRepoStats() {
     var elDate = document.getElementById('repo-pushed-at');
-    var elStars = document.getElementById('github-stars');
-    var elForks = document.getElementById('github-forks');
-    if (!elDate && !elStars && !elForks) return;
+    if (!elDate) return;
 
     var url =
       'https://api.github.com/repos/' +
@@ -545,33 +500,17 @@
             elDate.textContent = '—';
           }
         }
-
-        if (elStars && typeof data.stargazers_count === 'number') {
-          elStars.textContent = data.stargazers_count.toLocaleString();
-        } else if (elStars) {
-          elStars.textContent = '—';
-        }
-
-        if (elForks && typeof data.forks_count === 'number') {
-          elForks.textContent = data.forks_count.toLocaleString();
-        } else if (elForks) {
-          elForks.textContent = '—';
-        }
       })
       .catch(function () {
         if (elDate) elDate.textContent = '—';
-        if (elStars) elStars.textContent = '—';
-        if (elForks) elForks.textContent = '—';
       })
       .finally(function () {
         if (elDate) elDate.removeAttribute('aria-busy');
-        if (elStars) elStars.removeAttribute('aria-busy');
-        if (elForks) elForks.removeAttribute('aria-busy');
       });
   }
 
   /**
-   * UI enhancements: skip link, mobile nav, header shadow, reading progress,
+   * UI enhancements: skip link, mobile nav, reading progress,
    * back-to-top. All injected so no per-page HTML changes are needed.
    */
   function initSkipLink() {
@@ -597,10 +536,11 @@
     btn.className = 'nav-toggle';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', isAr ? 'القائمة' : 'Menu');
+    btn.setAttribute('aria-controls', nav.id);
     btn.innerHTML =
       '<svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
       '<svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-    inner.appendChild(btn);
+    inner.insertBefore(btn, nav);
 
     function setOpen(open) {
       nav.classList.toggle('is-open', open);
@@ -622,12 +562,11 @@
       if (!inner.contains(e.target)) setOpen(false);
     });
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 860) setOpen(false);
+      if (window.innerWidth > 680) setOpen(false);
     });
   }
 
   function initScrollUi() {
-    var header = document.querySelector('.site-header');
     var isPost = !!document.querySelector('.post-content');
     var bar = null;
     if (isPost) {
@@ -655,7 +594,6 @@
     function update() {
       ticking = false;
       var y = window.scrollY;
-      if (header) header.classList.toggle('is-scrolled', y > 8);
       top.classList.toggle('is-visible', y > 600);
       if (bar) {
         var max = document.documentElement.scrollHeight - window.innerHeight;
@@ -668,29 +606,89 @@
     update();
   }
 
-  // Run on DOM ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
+  /**
+   * Blog listing filters. State lives in the query string, so a filtered list can be shared.
+   */
+  function initPostFilter() {
+    const root = document.querySelector('[data-post-filter]');
+    if (!root) return;
+
+    const buttons = Array.from(root.querySelectorAll('button[data-key]'));
+    const entries = Array.from(document.querySelectorAll('[data-entry]'));
+    const groups = Array.from(document.querySelectorAll('[data-entry-group]'));
+    const status = root.querySelector('.filter-status');
+    const langSwitch = document.querySelector('.lang-switch');
+    const switchBase = langSwitch && langSwitch.getAttribute('data-lang-href');
+
+    /** Value in the URL, or '' when it is missing or not one of the buttons. */
+    function current(key) {
+      const value = new URLSearchParams(window.location.search).get(key) || '';
+      return buttons.some((b) => b.dataset.key === key && b.dataset.value === value) ? value : '';
+    }
+
+    function apply() {
+      const active = { topic: current('topic'), lang: current('lang') };
+      let shown = 0;
+      entries.forEach((el) => {
+        const match =
+          (!active.topic || el.dataset.topics.split(' ').includes(active.topic)) &&
+          (!active.lang || el.dataset.langs.split(' ').includes(active.lang));
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      groups.forEach((g) => { g.hidden = !g.querySelector('[data-entry]:not([hidden])'); });
+      buttons.forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.value === active[b.dataset.key]));
+      });
+
+      if (!active.topic && !active.lang) status.textContent = '';
+      else if (!shown) status.textContent = status.dataset.empty;
+      else status.textContent = status.dataset.status.replace('{n}', shown).replace('{total}', entries.length);
+
+      // Keep the filter when switching the site language
+      if (switchBase) {
+        langSwitch.setAttribute('data-lang-href', switchBase + window.location.search);
+        langSwitch.setAttribute('href', switchBase + window.location.search);
+      }
+    }
+
+    root.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-key]');
+      if (!btn) return;
+      const query = new URLSearchParams(window.location.search);
+      // Pressing an active filter again clears it
+      if (btn.dataset.value && btn.getAttribute('aria-pressed') !== 'true') query.set(btn.dataset.key, btn.dataset.value);
+      else query.delete(btn.dataset.key);
+      const search = query.toString();
+      history.replaceState(null, '', window.location.pathname + (search ? '?' + search : '') + window.location.hash);
+
+      // The lead post above may appear or disappear; keep the pressed button where it was
+      const before = btn.getBoundingClientRect().top;
+      apply();
+      window.scrollBy({ top: btn.getBoundingClientRect().top - before, behavior: 'instant' });
+    });
+
+    root.hidden = false;
+    apply();
   }
 
   function run() {
-    initTheme();
     initThemeToggle();
     initLangSwitch();
+    initPostFilter();
     initPostLangTabs();
+    initToc();
     initPostVocabLinks();
     initBlogViewsIncrement();
     initVisitorCounter();
+    initGithubUserStats();
     initBlogViewsDisplay();
     initGithubRepoStats();
-    initSmoothScroll();
-    initRevealOnScroll();
     initBlogShare();
-    initNavHighlight();
     initSkipLink();
     initMobileNav();
     initScrollUi();
   }
+
+  run();
 })();

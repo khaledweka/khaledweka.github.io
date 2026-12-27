@@ -8,6 +8,7 @@ image: '/assets/back-of-envelope-availability-nines.png'
 imageAlt: ''
 date: 2026-04-03
 lang: ar
+topics: [architecture]
 description: 'إزاي تحسب System Capacity في ثواني؟ فن الـ Back-of-the-envelope Estimation: ثوابت القوى، الـ Latency، الـ Availability، ومثال تويتر لإنترفيوهات System Design.'
 ---
 <p>
@@ -73,9 +74,6 @@ description: 'إزاي تحسب System Capacity في ثواني؟ فن الـ Ba
 <p>
   الهدف من الحسابات دي مش إنك تبقى آلة حاسبة؛ الهدف إنك تثبت إنك <strong>مهندس يعتمد على البيانات</strong> وعارف السيستم بتاعك هيشيل إيه.
 </p>
-<p class="post-tags" style="margin-top: 1.5rem; font-size: 0.9rem; color: var(--color-text-muted);">
+<p class="post-tags">
   #SystemDesign #SoftwareEngineering #Backend #Scalability #TechInterviews #BigData
-</p>
-<p style="margin-top: 2rem;">
-  <a href="index.html">&larr; العودة للمدونة</a>
 </p>

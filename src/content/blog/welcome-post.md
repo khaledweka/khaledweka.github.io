@@ -22,6 +22,3 @@ description: 'Welcome to My Blog - Khaled Alwakeel. Technical insights and backe
 <p>
   If you're a fellow backend developer or engineering lead, I hope you find something useful here. Feel free to reach out via <a href="mailto:Khaled_elwakeel@outlook.com">email</a>.
 </p>
-<p>
-  <a href="index.html">&larr; Back to Blog</a>
-</p>

@@ -1,0 +1,56 @@
+---
+import type { Post } from '../data/posts';
+import { dirOf, formatDate, langMarks, minutesLabel, minutesShort, textLang, type Lang } from '../data/format';
+import { topics } from '../data/topics';
+
+interface Props {
+    post: Post;
+    locale: Lang;
+    /** lead: headline beside cover. card: grid cell. row: one line, for older posts. */
+    variant: 'lead' | 'card' | 'row';
+    headingLevel: 2 | 3;
+}
+
+const { post, locale, variant, headingLevel } = Astro.props;
+const Tag = variant === 'lead' ? 'article' : 'li';
+const Heading = `h${headingLevel}` as const;
+
+const isAr = locale === 'ar';
+const title = isAr ? (post.titleAr ?? post.title) : (post.cardTitle ?? post.title);
+const excerpt = isAr ? (post.excerptAr ?? post.excerpt) : post.excerpt;
+const titleLang = textLang(title);
+const excerptLang = textLang(excerpt);
+
+const marks = langMarks(post.lang, locale);
+const iso = post.date.toISOString().slice(0, 10);
+const topic = post.topics[0]; // undefined when a post has no topic
+const listing = isAr ? '/ar/blog/index.html' : '/blog/index.html';
+---
+<Tag class={`entry entry--${variant}`} data-entry data-topics={post.topics.join(' ')} data-langs={marks.langs.join(' ')}>
+  {variant === 'row' ? (
+    <>
+      <time datetime={iso}>{formatDate(post.date, locale, false)}</time>
+      <span class="lang-mark"><span aria-hidden="true">{marks.text}</span><span class="visually-hidden">{marks.label}</span></span>
+      <Heading class="entry-title" lang={titleLang} dir={dirOf(titleLang)}><a href={post.href}>{title}</a></Heading>
+      <span class="entry-topic">{topic && <a href={`${listing}?topic=${topic}`}>{topics[topic][locale]}</a>}</span>
+      <span class="entry-minutes">{minutesShort(post.minutes[locale], locale)}</span>
+    </>
+  ) : (
+    <>
+      <div class="entry-body">
+        {variant === 'card' && topic && <p class="entry-topic"><a href={`${listing}?topic=${topic}`}>{topics[topic][locale]}</a></p>}
+        <Heading class="entry-title" lang={titleLang} dir={dirOf(titleLang)}><a href={post.href}>{title}</a></Heading>
+        <p class="entry-excerpt" lang={excerptLang} dir={dirOf(excerptLang)}>{excerpt}</p>
+        <p class="entry-meta">
+          <span class="lang-mark"><span aria-hidden="true">{marks.text}</span><span class="visually-hidden">{marks.label}</span></span>
+          <time datetime={iso}>{formatDate(post.date, locale, true)}</time>
+          <span>{minutesLabel(post.minutes[locale], locale)}</span>
+          {variant === 'lead' && topic && <a href={`${listing}?topic=${topic}`}>{topics[topic][locale]}</a>}
+        </p>
+      </div>
+      {variant === 'lead' && post.image && (
+        <img class="entry-cover" src={post.image} alt={post.imageAlt ?? ''} width="1200" height="675" fetchpriority="high" decoding="async">
+      )}
+    </>
+  )}
+</Tag>
