@@ -1,5 +1,5 @@
 ---
-import type { Post } from '../data/posts';
+import { titleIn, type Post } from '../data/posts';
 import { dirOf, formatDate, langMarks, minutesLabel, minutesShort, textLang, type Lang } from '../data/format';
 import { topics } from '../data/topics';
 
@@ -16,7 +16,7 @@ const Tag = variant === 'lead' ? 'article' : 'li';
 const Heading = `h${headingLevel}` as const;
 
 const isAr = locale === 'ar';
-const title = isAr ? (post.titleAr ?? post.title) : (post.cardTitle ?? post.title);
+const title = titleIn(post, locale);
 const excerpt = isAr ? (post.excerptAr ?? post.excerpt) : post.excerpt;
 const titleLang = textLang(title);
 const excerptLang = textLang(excerpt);

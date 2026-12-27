@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import HomeSide from '../../components/HomeSide.astro';
 import PostEntry from '../../components/PostEntry.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
 import ProfileStats from '../../components/ProfileStats.astro';
@@ -30,14 +31,19 @@ const posts = await getAllPosts();
 
       <section id="blog" class="section">
         <div class="container">
-          <div class="page-head">
-            <h2 class="section-title">المدونة</h2>
-            <p><a href="/ar/blog/index.html">كل المقالات ({posts.length})</a></p>
+          <div class="home-split">
+            <div>
+              <div class="page-head">
+                <h2 class="section-title">المدونة</h2>
+                <p><a href="/ar/blog/index.html">كل المقالات ({posts.length})</a></p>
+              </div>
+              <PostEntry post={posts[0]} locale="ar" variant="lead" headingLevel={3} />
+              <ul class="entry-grid entry-grid--wide">
+                {posts.slice(1, 5).map((post) => <PostEntry post={post} locale="ar" variant="card" headingLevel={3} />)}
+              </ul>
+            </div>
+            <HomeSide posts={posts} locale="ar" />
           </div>
-          <PostEntry post={posts[0]} locale="ar" variant="lead" headingLevel={3} />
-          <ul class="entry-grid entry-grid--wide">
-            {posts.slice(1, 5).map((post) => <PostEntry post={post} locale="ar" variant="card" headingLevel={3} />)}
-          </ul>
         </div>
       </section>
 

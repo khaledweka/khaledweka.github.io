@@ -19,6 +19,11 @@ export interface Post {
     imageAlt?: string;
 }
 
+/** Title of a post as shown on pages in the given language. */
+export function titleIn(post: Post, locale: Lang): string {
+    return locale === 'ar' ? (post.titleAr ?? post.title) : (post.cardTitle ?? post.title);
+}
+
 // Newest first. Ties on the same date use `order` (ascending).
 export async function getAllPosts(): Promise<Post[]> {
     const entries = await getCollection('blog', ({ data }) => !data.hidden);

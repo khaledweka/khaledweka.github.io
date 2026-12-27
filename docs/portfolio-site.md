@@ -16,8 +16,8 @@ khaledweka.github.io/
 │   │   ├── blog/               # One markdown entry per post (listings and routes)
 │   │   └── raw/                # HTML fragments for posts marked raw: true
 │   ├── layouts/                # Base.astro, Post.astro
-│   ├── components/             # PostEntry.astro and PostIndex.astro
-│   └── data/                   # posts, topics, format, post-body, site, xml
+│   ├── components/             # PostEntry, PostIndex, HomeSide, header, footer and other page parts
+│   └── data/                   # posts, topics, start-here, format, post-body, site, xml
 ├── public/
 │   ├── css/
 │   │   └── styles.css
@@ -59,6 +59,21 @@ A raw HTML file with no matching `.md` entry is not published.
 
 The newest 7 posts show as large entries; older posts are one-line rows grouped by year.
 Filters use `?topic=` and `?lang=` in the query string, so a filtered list can be shared.
+
+## Home Side Column
+
+`src/components/HomeSide.astro` shows two blocks beside the articles on both home pages. On screens
+narrower than 76em (1216px) they drop under the articles.
+
+- **Topics**: counted from the posts at build time, most articles first. Nothing to edit.
+- **Start here**: to change the picks, edit the list in `src/data/start-here.ts`. Each item is a file
+  name from `src/content/blog` without `.md`, shown in that order. A wrong name, or a post with
+  `hidden: true`, stops the build with a message that names it.
+
+## Page Width
+
+`.container` in `styles.css` sets the page to 78rem. Article text, its contents list and the comments
+under it keep their own narrower widths, so lines stay readable.
 
 ## Languages (AR / EN) and RTL
 

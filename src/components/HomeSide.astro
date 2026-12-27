@@ -1,0 +1,44 @@
+---
+import { dirOf, textLang, type Lang } from '../data/format';
+import { titleIn, type Post } from '../data/posts';
+import { startHerePosts } from '../data/start-here';
+import { topicIds, topics } from '../data/topics';
+
+interface Props {
+    posts: Post[];
+    locale: Lang;
+}
+
+const { posts, locale } = Astro.props;
+
+// Most articles first; ties keep the order of topics.ts
+const topicCounts = topicIds
+    .map((id) => ({ id, count: posts.filter((p) => p.topics.includes(id)).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count);
+
+const picks = startHerePosts(posts).map((post) => {
+    const title = titleIn(post, locale);
+    return { href: post.href, title, lang: textLang(title) };
+});
+
+const t = locale === 'ar'
+    ? { label: 'المزيد للقراءة', topics: 'المواضيع', count: '، عدد المقالات: ', start: 'ابدأ من هنا', listing: '/ar/blog/index.html' }
+    : { label: 'More to read', topics: 'Topics', count: ', posts: ', start: 'Start here', listing: '/blog/index.html' };
+---
+<aside class="home-side" aria-label={t.label}>
+  <section class="side-block">
+    <h3>{t.topics}</h3>
+    <ul class="side-list side-topics">
+      {topicCounts.map(({ id, count }) => (
+        <li><a href={`${t.listing}?topic=${id}`}>{topics[id][locale]}<span class="side-count"><span class="visually-hidden">{t.count}</span>{count}</span></a></li>
+      ))}
+    </ul>
+  </section>
+  <section class="side-block">
+    <h3>{t.start}</h3>
+    <ul class="side-list side-posts">
+      {picks.map((pick) => <li><a href={pick.href} lang={pick.lang} dir={dirOf(pick.lang)}>{pick.title}</a></li>)}
+    </ul>
+  </section>
+</aside>

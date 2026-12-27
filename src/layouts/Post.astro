@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Base from './Base.astro';
 import { dirOf, formatDate, langMarks, minutesLabel, textLang, type Lang } from '../data/format';
 import { getRaw, prepareBody, readingMinutes } from '../data/post-body';
-import type { Post } from '../data/posts';
+import { titleIn, type Post } from '../data/posts';
 import { SITE } from '../data/site';
 import { topics } from '../data/topics';
 
@@ -43,7 +43,7 @@ const shareLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${enc
 const nearby = [{ post: older, label: t.older }, { post: newer, label: t.newer }]
     .filter((n) => n.post)
     .map(({ post, label }) => {
-        const title = isAr ? (post!.titleAr ?? post!.title) : (post!.cardTitle ?? post!.title);
+        const title = titleIn(post!, ui);
         return { href: post!.href, label, title, lang: textLang(title) };
     });
 ---
